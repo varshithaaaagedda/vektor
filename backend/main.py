@@ -1,10 +1,10 @@
-"""FastAPI backend for Vektor — Zero-Trust AI Equity Research Desk."""
-
 import os
 
-os.environ.setdefault("HOME", "/tmp")
-os.environ.setdefault("XDG_CACHE_HOME", "/tmp")
-os.environ.setdefault("YF_CACHE_DIR", "/tmp")
+os.environ["HOME"] = "/tmp"
+os.environ["XDG_CACHE_HOME"] = "/tmp"
+os.environ["YF_CACHE_DIR"] = "/tmp"
+
+"""FastAPI backend for Vektor — Zero-Trust AI Equity Research Desk."""
 
 import re
 import secrets
