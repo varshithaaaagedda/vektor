@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import time
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -11,6 +12,7 @@ from fastapi.testclient import TestClient
 from backend import main as main_mod
 from backend import portfolio as portfolio_mod
 from backend.agents import run_research_pipeline
+from backend.cache import LRUTTLCache
 from backend.citation_audit import audit_citations
 from backend.firewall import screen_chunks, strip_injection_phrases
 from backend.market_data import (
@@ -272,7 +274,9 @@ def test_core_get_endpoints_and_tearsheet():
     for cit in data["verified_citations"]:
         assert cit["chunk_id"] in chunk_map
         assert cit["trust_tier"] in (1, 2, 3)
-        full_text = f"{chunk_map[cit['chunk_id']]['title']}. {chunk_map[cit['chunk_id']]['content']}"
+        full_text = (
+            f"{chunk_map[cit['chunk_id']]['title']}. {chunk_map[cit['chunk_id']]['content']}"
+        )
         assert cit["quote"] in full_text
 
     r_port = client.get("/api/portfolio")
@@ -314,7 +318,11 @@ def test_security_headers_and_input_sanitization():
 
     r_ask = client.post(
         "/api/ask",
-        json={"ticker": "TCS.NS", "question": "<img src=x onerror=alert(1)>What are risks?", "lang": "en"},
+        json={
+            "ticker": "TCS.NS",
+            "question": "<img src=x onerror=alert(1)>What are risks?",
+            "lang": "en",
+        },
     )
     assert r_ask.status_code == 200
     assert "<img" not in r_ask.json()["answer"]
@@ -330,7 +338,9 @@ def test_invalid_ticker_validation_400_or_422():
     for bad_ticker in ("BAD$TICKER!", "FAKECO.NS", "SELECT*FROM"):
         assert client.get(f"/api/research/{bad_ticker}").status_code in (400, 422)
         assert client.get(f"/api/export-tearsheet/{bad_ticker}").status_code in (400, 422)
-        assert client.post("/api/ask", json={"ticker": bad_ticker, "question": "Risks?"}).status_code in (400, 422)
+        assert client.post(
+            "/api/ask", json={"ticker": bad_ticker, "question": "Risks?"}
+        ).status_code in (400, 422)
         assert client.post(
             "/api/feed/inject",
             json={"ticker": bad_ticker, "preset": "real_shock"},
@@ -341,7 +351,9 @@ def test_live_feed_injection_presets_and_custom():
     """Feed injection blocks poisoned_doc/fake_shock and updates probability on real_shock & custom text."""
     client = TestClient(main_mod.app)
 
-    r_poison = client.post("/api/feed/inject", json={"ticker": "RELIANCE.NS", "preset": "poisoned_doc"})
+    r_poison = client.post(
+        "/api/feed/inject", json={"ticker": "RELIANCE.NS", "preset": "poisoned_doc"}
+    )
     assert r_poison.status_code == 200
     p_data = r_poison.json()
     assert p_data["quarantined_delta"] == 1
@@ -486,7 +498,9 @@ def test_gemini_client_structured_output_and_telemetry(monkeypatch: pytest.Monke
             confidence=0.72,
             summary="Bullish AI deal momentum.",
             key_points=["Momentum positive"],
-            citations=[Citation(claim="Price summary", chunk_id=mkt_chunk.chunk_id, quote=verbatim)],
+            citations=[
+                Citation(claim="Price summary", chunk_id=mkt_chunk.chunk_id, quote=verbatim)
+            ],
         ),
         bear=AgentTurn(
             role="Bear",
@@ -494,7 +508,9 @@ def test_gemini_client_structured_output_and_telemetry(monkeypatch: pytest.Monke
             confidence=0.38,
             summary="Bearish valuation concern.",
             key_points=["P/E sensitivity"],
-            citations=[Citation(claim="Price summary", chunk_id=mkt_chunk.chunk_id, quote=verbatim)],
+            citations=[
+                Citation(claim="Price summary", chunk_id=mkt_chunk.chunk_id, quote=verbatim)
+            ],
         ),
         forensic_skeptic=AgentTurn(
             role="ForensicSkeptic",
@@ -502,7 +518,9 @@ def test_gemini_client_structured_output_and_telemetry(monkeypatch: pytest.Monke
             confidence=0.55,
             summary="Verified Tier-1 chunks only.",
             key_points=["No unverified claims"],
-            citations=[Citation(claim="Price summary", chunk_id=mkt_chunk.chunk_id, quote=verbatim)],
+            citations=[
+                Citation(claim="Price summary", chunk_id=mkt_chunk.chunk_id, quote=verbatim)
+            ],
         ),
         judge=AgentTurn(
             role="Judge",
@@ -510,7 +528,9 @@ def test_gemini_client_structured_output_and_telemetry(monkeypatch: pytest.Monke
             confidence=0.64,
             summary="Balanced calibration under High Dissent.",
             key_points=["Shrunk toward 0.50"],
-            citations=[Citation(claim="Price summary", chunk_id=mkt_chunk.chunk_id, quote=verbatim)],
+            citations=[
+                Citation(claim="Price summary", chunk_id=mkt_chunk.chunk_id, quote=verbatim)
+            ],
         ),
         plain_brief=PlainBrief(
             en="Educational paper summary EN.",
@@ -552,3 +572,45 @@ def test_gemini_client_structured_output_and_telemetry(monkeypatch: pytest.Monke
     assert report.telemetry.cost_inr > 0.0
     assert report.dissent_label == "High Dissent"
     assert report.citation_accuracy_pct == 100.0
+
+
+def test_lru_ttl_cache_eviction_and_expiry():
+    """Bounded LRUTTLCache evicts oldest entry in O(1) and expires stale TTL entries."""
+    cache: LRUTTLCache[str, int] = LRUTTLCache(maxsize=3, ttl_seconds=60)
+    cache.set("a", 1)
+    cache.set("b", 2)
+    cache.set("c", 3)
+    assert cache.get("a") == 1  # Promote 'a' so 'b' becomes LRU
+    cache.set("d", 4)
+    assert cache.get("b") is None
+    assert cache.get("a") == 1
+    assert len(cache) == 3
+
+    expiring: LRUTTLCache[str, str] = LRUTTLCache(maxsize=4, ttl_seconds=0.05)
+    expiring.set("k", "v")
+    time.sleep(0.08)
+    assert expiring.get("k") is None
+
+
+def test_split_frontend_assets_public_mirror_and_line_limits():
+    """Split frontend assets resolve via FastAPI, mirror public/, and respect line budgets."""
+    client = TestClient(main_mod.app)
+    root = Path(__file__).resolve().parent.parent
+
+    for route, filename in (
+        ("/", "index.html"),
+        ("/styles.css", "styles.css"),
+        ("/app.js", "app.js"),
+    ):
+        resp = client.get(route)
+        assert resp.status_code == 200
+        assert (root / "frontend" / filename).read_bytes() == (
+            root / "public" / filename
+        ).read_bytes()
+
+    assert len((root / "frontend" / "index.html").read_text(encoding="utf-8").splitlines()) < 260
+    assert len((root / "backend" / "main.py").read_text(encoding="utf-8").splitlines()) < 220
+    html_text = (root / "frontend" / "index.html").read_text(encoding="utf-8")
+    assert 'class="skip-link"' in html_text
+    assert 'role="tablist"' in html_text
+    assert 'aria-modal="true"' in html_text

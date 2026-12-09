@@ -14,6 +14,7 @@ from backend.schemas import AgentTurn, Citation, DocumentChunk
 
 logger = logging.getLogger(__name__)
 
+MIN_QUOTE_LENGTH = 6
 _WHITESPACE_RE = re.compile(r"\s+")
 
 
@@ -25,42 +26,27 @@ def _normalize_ws(text: str) -> str:
 def is_verbatim_quote(quote: str, chunk: DocumentChunk) -> bool:
     """Return True if quote appears verbatim (up to whitespace normalization) in chunk."""
     norm_quote = _normalize_ws(quote)
-    if len(norm_quote) < 6:
+    if len(norm_quote) < MIN_QUOTE_LENGTH:
         return False
     corpus = _normalize_ws(f"{chunk.title}. {chunk.content}")
     return norm_quote in corpus
 
 
-def audit_citations(
-    agent_turns: list[AgentTurn],
-    clean_chunks: list[DocumentChunk],
-) -> tuple[list[AgentTurn], list[Citation], int, float]:
-    """Verify every agent citation against clean_chunks and drop unsourced claims.
-
-    Returns:
-        (audited_turns, verified_citations, dropped_claims_count, citation_accuracy_pct)
-    """
-    chunk_map: dict[str, DocumentChunk] = {c.chunk_id: c for c in clean_chunks}
-
-    total_claims = 0
-    verified_claims = 0
-    dropped_claims = 0
-    audited_turns: list[AgentTurn] = []
-    verified_citations: list[Citation] = []
-    seen_keys = set()
-
-    for turn in agent_turns:
-        kept_for_turn: list[Citation] = []
-        for cit in turn.citations:
-            total_claims += 1
-            chunk = chunk_map.get(cit.chunk_id)
-            if chunk is None or not is_verbatim_quote(cit.quote, chunk):
-                dropped_claims += 1
-                logger.warning("Dropped unsourced/non-verbatim claim referencing chunk_id=%s", cit.chunk_id)
-                continue
-
-            verified_claims += 1
-            verified_cit = Citation(
+def _audit_turn_citations(
+    turn: AgentTurn,
+    chunk_map: dict[str, DocumentChunk],
+) -> tuple[AgentTurn, list[Citation], int]:
+    """Verify citations for a single AgentTurn and count dropped claims."""
+    kept: list[Citation] = []
+    dropped = 0
+    for cit in turn.citations:
+        chunk = chunk_map.get(cit.chunk_id)
+        if chunk is None or not is_verbatim_quote(cit.quote, chunk):
+            dropped += 1
+            logger.warning("Dropped unsourced claim referencing chunk_id=%s", cit.chunk_id)
+            continue
+        kept.append(
+            Citation(
                 claim=cit.claim.strip(),
                 chunk_id=chunk.chunk_id,
                 quote=_normalize_ws(cit.quote),
@@ -69,20 +55,33 @@ def audit_citations(
                 trust_tier=chunk.trust_tier,
                 verified=True,
             )
-            kept_for_turn.append(verified_cit)
-
-            dedup_key = (verified_cit.chunk_id, verified_cit.quote)
-            if dedup_key not in seen_keys:
-                seen_keys.add(dedup_key)
-                verified_citations.append(verified_cit)
-
-        audited_turns.append(
-            turn.model_copy(update={"citations": kept_for_turn})
         )
+    return turn.model_copy(update={"citations": kept}), kept, dropped
 
-    accuracy_pct = (
-        round((verified_claims / total_claims) * 100.0, 2)
-        if total_claims > 0
-        else 0.0
-    )
+
+def audit_citations(
+    agent_turns: list[AgentTurn],
+    clean_chunks: list[DocumentChunk],
+) -> tuple[list[AgentTurn], list[Citation], int, float]:
+    """Verify every agent citation against clean_chunks and drop unsourced claims."""
+    chunk_map: dict[str, DocumentChunk] = {c.chunk_id: c for c in clean_chunks}
+    audited_turns: list[AgentTurn] = []
+    verified_citations: list[Citation] = []
+    seen_keys: set[tuple[str, str]] = set()
+    total_claims = 0
+    dropped_claims = 0
+
+    for turn in agent_turns:
+        total_claims += len(turn.citations)
+        audited_turn, kept, dropped = _audit_turn_citations(turn, chunk_map)
+        dropped_claims += dropped
+        audited_turns.append(audited_turn)
+        for cit in kept:
+            key = (cit.chunk_id, cit.quote)
+            if key not in seen_keys:
+                seen_keys.add(key)
+                verified_citations.append(cit)
+
+    verified_count = total_claims - dropped_claims
+    accuracy_pct = round((verified_count / total_claims) * 100.0, 2) if total_claims else 0.0
     return audited_turns, verified_citations, dropped_claims, accuracy_pct

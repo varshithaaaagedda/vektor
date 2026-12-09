@@ -12,6 +12,7 @@ from __future__ import annotations
 import logging
 import math
 import threading
+from collections import deque
 from datetime import UTC, datetime
 
 from backend.schemas import (
@@ -23,12 +24,17 @@ from backend.schemas import (
 
 logger = logging.getLogger(__name__)
 
-MAX_SINGLE_STOCK_CAP = 0.12
-MAX_SECTOR_CAP = 0.25
+MAX_STOCK_WEIGHT = 0.12
+MAX_SECTOR_WEIGHT = 0.25
 MIN_CASH_BUFFER = 0.15
-MAX_INVESTED_WEIGHT = 1.0 - MIN_CASH_BUFFER  # 0.85
-TARGET_PORTFOLIO_VOL = 0.12  # 12% annualized target volatility
-RISK_FREE_RATE_INR = 0.065  # 6.5% Indian T-bill proxy
+MAX_INVESTED_WEIGHT = 1.0 - MIN_CASH_BUFFER
+TARGET_PORTFOLIO_VOL = 0.12
+RISK_FREE_RATE_INR = 0.065
+DEFAULT_CAPITAL_INR = 1_000_000.0
+ASSUMED_PAIR_CORR = 0.35
+MIN_VOL_FLOOR = 0.10
+MAX_AUDIT_ENTRIES = 64
+PROJECTION_ITERATIONS = 10
 
 PAPER_ONLY_NOTICE = (
     "Educational Paper Portfolio Simulation Only — no live brokerage execution, "
@@ -57,7 +63,7 @@ BEGINNER_JARGON_DEFINITIONS: dict[str, dict[str, str]] = {
 }
 
 _AUDIT_LOCK = threading.RLock()
-_AUDIT_LOG: list[PortfolioAuditEntry] = []
+_AUDIT_LOG: deque[PortfolioAuditEntry] = deque(maxlen=MAX_AUDIT_ENTRIES)
 
 
 def get_audit_log() -> list[PortfolioAuditEntry]:
@@ -67,7 +73,7 @@ def get_audit_log() -> list[PortfolioAuditEntry]:
 
 
 def record_rebalance_audit(action: str, otp: str, note: str = "") -> PortfolioAuditEntry:
-    """Append a 2FA-verified paper rebalance audit entry."""
+    """Append a bounded 2FA-verified paper rebalance audit entry."""
     entry = PortfolioAuditEntry(
         timestamp=datetime.now(UTC).isoformat(),
         action=action,
@@ -81,163 +87,160 @@ def record_rebalance_audit(action: str, otp: str, note: str = "") -> PortfolioAu
     return entry
 
 
+def _scale_sector_caps(
+    weights: dict[str, float],
+    sectors: dict[str, str],
+    max_sector: float,
+) -> None:
+    """Scale down weights in any sector exceeding max_sector in place."""
+    sector_totals: dict[str, float] = {}
+    for ticker, weight in weights.items():
+        sec = sectors[ticker]
+        sector_totals[sec] = sector_totals.get(sec, 0.0) + weight
+
+    for sec, total in sector_totals.items():
+        if total > max_sector > 0.0:
+            scale = max_sector / total
+            for ticker in list(weights):
+                if sectors[ticker] == sec:
+                    weights[ticker] *= scale
+
+
 def enforce_risk_caps(
     raw_weights: dict[str, float],
     sectors: dict[str, str],
-    max_stock: float = MAX_SINGLE_STOCK_CAP,
-    max_sector: float = MAX_SECTOR_CAP,
+    max_stock: float = MAX_STOCK_WEIGHT,
+    max_sector: float = MAX_SECTOR_WEIGHT,
     max_total: float = MAX_INVESTED_WEIGHT,
 ) -> dict[str, float]:
-    """Project raw weights onto the feasible capped simplex.
-
-    Guarantees:
-    - 0 <= w_i <= max_stock (12%)
-    - sum_{i in sector} w_i <= max_sector (25%)
-    - sum_i w_i <= max_total (85%, leaving >= 15% cash buffer)
-    """
+    """Project raw weights onto the 12% stock / 25% sector / 15% cash capped simplex."""
     weights = {t: max(0.0, float(w)) for t, w in raw_weights.items()}
-
-    for _ in range(10):
-        # 1. Single-stock cap
-        for t in list(weights.keys()):
-            if weights[t] > max_stock:
-                weights[t] = max_stock
-
-        # 2. Sector cap
-        sector_totals: dict[str, float] = {}
-        for t, w in weights.items():
-            sec = sectors[t]
-            sector_totals[sec] = sector_totals.get(sec, 0.0) + w
-
-        for sec, sec_total in sector_totals.items():
-            if sec_total > max_sector and sec_total > 0.0:
-                scale = max_sector / sec_total
-                for t in list(weights.keys()):
-                    if sectors[t] == sec:
-                        weights[t] *= scale
-
-        # 3. Minimum cash buffer (total invested <= max_total)
+    for _ in range(PROJECTION_ITERATIONS):
+        for ticker, weight in list(weights.items()):
+            if weight > max_stock:
+                weights[ticker] = max_stock
+        _scale_sector_caps(weights, sectors, max_sector)
         total = sum(weights.values())
-        if total > max_total and total > 0.0:
+        if total > max_total > 0.0:
             scale = max_total / total
-            for t in list(weights.keys()):
-                weights[t] *= scale
+            weights = {t: w * scale for t, w in weights.items()}
+    return {t: math.floor(w * 10000.0) / 10000.0 for t, w in weights.items()}
 
-    # Floor to 4 decimal places so rounding never breaches caps
-    floored = {t: math.floor(w * 10000.0) / 10000.0 for t, w in weights.items()}
-    return floored
+
+def _compute_initial_weights(reports: list[ResearchReport]) -> dict[str, float]:
+    """Compute inverse-volatility conviction weights prior to cap projection."""
+    raw_scores = {
+        r.ticker: (max(0.05, r.calibrated_prob - 0.25) / max(r.realized_vol_pct / 100.0, 0.12))
+        * TARGET_PORTFOLIO_VOL
+        for r in reports
+    }
+    total_raw = sum(raw_scores.values())
+    if total_raw <= 0.0:
+        return {r.ticker: 0.10 for r in reports}
+    scale = min(MAX_INVESTED_WEIGHT, total_raw) / total_raw
+    weights = {t: score * scale for t, score in raw_scores.items()}
+    current_sum = sum(weights.values())
+    if 0.0 < current_sum < 0.50:
+        boost = MAX_INVESTED_WEIGHT / current_sum
+        weights = {t: w * boost for t, w in weights.items()}
+    return weights
+
+
+def _build_position(report: ResearchReport, weight: float, capital_inr: float) -> PortfolioPosition:
+    """Create a PortfolioPosition record from a ResearchReport and capped weight."""
+    allocated_inr = round(capital_inr * weight, 2)
+    shares = int(allocated_inr // report.current_price) if report.current_price > 0 else 0
+    pct_weight = round(weight * 100.0, 2)
+    return PortfolioPosition(
+        ticker=report.ticker,
+        company_name=report.company_name,
+        sector=report.sector,
+        price=report.current_price,
+        realized_vol=report.realized_vol_pct,
+        calibrated_prob=report.calibrated_prob,
+        target_weight=pct_weight,
+        allocated_inr=allocated_inr,
+        shares=shares,
+        rationale=(
+            f"Vol-targeted weight ({pct_weight}%) within 12% stock / 25% sector caps; "
+            f"{report.dissent_label}, {report.verdict}."
+        ),
+    )
+
+
+def _compute_portfolio_risk(
+    reports: list[ResearchReport],
+    capped_weights: dict[str, float],
+) -> tuple[float, float]:
+    """Return (sharpe_estimate, max_drawdown_pct) from position weights and covariance."""
+    weighted_exp = sum(
+        capped_weights[r.ticker] * (RISK_FREE_RATE_INR + (r.calibrated_prob - 0.50) * 0.25)
+        for r in reports
+    )
+    weighted_var = sum(
+        (capped_weights[r.ticker] * max(r.realized_vol_pct / 100.0, MIN_VOL_FLOOR)) ** 2
+        for r in reports
+    )
+    pair_cov = sum(
+        2.0
+        * ASSUMED_PAIR_CORR
+        * capped_weights[r_i.ticker]
+        * capped_weights[r_j.ticker]
+        * max(r_i.realized_vol_pct / 100.0, MIN_VOL_FLOOR)
+        * max(r_j.realized_vol_pct / 100.0, MIN_VOL_FLOOR)
+        for i, r_i in enumerate(reports)
+        for j, r_j in enumerate(reports)
+        if i < j
+    )
+    port_vol = math.sqrt(max(1e-6, weighted_var + pair_cov))
+    invested_weight = sum(capped_weights.values())
+    total_exp = weighted_exp + (1.0 - invested_weight) * RISK_FREE_RATE_INR
+    sharpe = round((total_exp - RISK_FREE_RATE_INR) / port_vol, 2) if port_vol > 0 else 0.0
+    max_dd = round(min(45.0, port_vol * 1.65 * 100.0), 2)
+    return sharpe, max_dd
 
 
 def build_portfolio(
     reports: list[ResearchReport],
-    capital_inr: float = 1_000_000.0,
+    capital_inr: float = DEFAULT_CAPITAL_INR,
 ) -> PortfolioState:
     """Construct a volatility-targeted, cap-constrained paper portfolio from ResearchReports."""
     if not reports:
         raise ValueError("At least one ResearchReport is required to build a portfolio.")
 
-    sectors: dict[str, str] = {r.ticker: r.sector for r in reports}
-    raw_scores: dict[str, float] = {}
-    for r in reports:
-        vol_dec = max(r.realized_vol_pct / 100.0, 0.12)
-        conviction = max(0.05, r.calibrated_prob - 0.25)
-        # Inverse-volatility conviction score scaled toward target portfolio vol
-        raw_scores[r.ticker] = (conviction / vol_dec) * TARGET_PORTFOLIO_VOL
+    sectors = {r.ticker: r.sector for r in reports}
+    capped = enforce_risk_caps(_compute_initial_weights(reports), sectors)
+    positions = [_build_position(r, capped[r.ticker], capital_inr) for r in reports]
 
-    total_raw = sum(raw_scores.values())
-    if total_raw > 0:
-        # Target up to 85% invested before single-stock & sector caps
-        scale = min(MAX_INVESTED_WEIGHT, sum(raw_scores.values())) / total_raw
-        initial_weights = {t: raw_scores[t] * scale for t in raw_scores}
-        # If raw_scores sum < 0.85, scale up toward target risk budget before capping
-        if sum(initial_weights.values()) < 0.50:
-            boost = MAX_INVESTED_WEIGHT / max(sum(initial_weights.values()), 1e-6)
-            initial_weights = {t: w * boost for t, w in initial_weights.items()}
-    else:
-        initial_weights = {r.ticker: 0.10 for r in reports}
-
-    capped_weights = enforce_risk_caps(initial_weights, sectors)
-
-    positions: list[PortfolioPosition] = []
-    sector_weights_pct: dict[str, float] = {}
-    weighted_expected_return = 0.0
-    weighted_var = 0.0
-
-    for r in reports:
-        w = capped_weights[r.ticker]
-        allocated_inr = round(capital_inr * w, 2)
-        shares = int(allocated_inr // r.current_price) if r.current_price > 0 else 0
-        vol_dec = max(r.realized_vol_pct / 100.0, 0.10)
-
-        # Conservative expected annual return estimate anchored near risk-free + modest edge
-        expected_ret = RISK_FREE_RATE_INR + (r.calibrated_prob - 0.50) * 0.25
-        weighted_expected_return += w * expected_ret
-        weighted_var += (w * vol_dec) ** 2
-
-        sector_weights_pct[r.sector] = round(
-            sector_weights_pct.get(r.sector, 0.0) + (w * 100.0), 2
+    sector_weights: dict[str, float] = {}
+    for pos in positions:
+        sector_weights[pos.sector] = round(
+            sector_weights.get(pos.sector, 0.0) + pos.target_weight, 2
         )
 
-        positions.append(
-            PortfolioPosition(
-                ticker=r.ticker,
-                company_name=r.company_name,
-                sector=r.sector,
-                price=r.current_price,
-                realized_vol=r.realized_vol_pct,
-                calibrated_prob=r.calibrated_prob,
-                target_weight=round(w * 100.0, 2),
-                allocated_inr=allocated_inr,
-                shares=shares,
-                rationale=(
-                    f"Vol-targeted weight ({round(w * 100.0, 2)}%) within 12% stock / 25% sector caps; "
-                    f"{r.dissent_label}, {r.verdict}."
-                ),
-            )
-        )
-
-    invested_weight = sum(capped_weights.values())
+    invested_weight = sum(capped.values())
     invested_pct = round(invested_weight * 100.0, 2)
     cash_buffer_pct = round(100.0 - invested_pct, 2)
-    cash_inr = round(capital_inr * (cash_buffer_pct / 100.0), 2)
-
-    # Assume moderate average equity correlation rho=0.35 for diversified NSE large-caps
-    pair_cov = 0.0
-    for i, r_i in enumerate(reports):
-        for j, r_j in enumerate(reports):
-            if i < j:
-                vi = max(r_i.realized_vol_pct / 100.0, 0.10)
-                vj = max(r_j.realized_vol_pct / 100.0, 0.10)
-                pair_cov += 2.0 * 0.35 * capped_weights[r_i.ticker] * capped_weights[r_j.ticker] * vi * vj
-
-    port_vol = math.sqrt(max(1e-6, weighted_var + pair_cov))
-    cash_return = (1.0 - invested_weight) * RISK_FREE_RATE_INR
-    total_exp_ret = weighted_expected_return + cash_return
-    sharpe_estimate = round((total_exp_ret - RISK_FREE_RATE_INR) / port_vol, 2) if port_vol > 0 else 0.0
-
-    # Parametric 1-year 95% drawdown proxy
-    max_drawdown_pct = round(min(45.0, port_vol * 1.65 * 100.0), 2)
-
-    # -10% equity market stress test (cash buffer is insulated)
-    stress_inr = round(-capital_inr * invested_weight * 0.10, 2)
-    stress_pct = round(-invested_weight * 10.0, 2)
+    sharpe, max_dd = _compute_portfolio_risk(reports, capped)
 
     return PortfolioState(
         capital_inr=round(capital_inr, 2),
         cash_buffer_pct=cash_buffer_pct,
-        cash_inr=cash_inr,
+        cash_inr=round(capital_inr * (cash_buffer_pct / 100.0), 2),
         invested_pct=invested_pct,
         positions=positions,
-        sector_weights=sector_weights_pct,
-        max_single_stock_cap_pct=12.0,
-        max_sector_cap_pct=25.0,
-        min_cash_buffer_pct=15.0,
-        sharpe_estimate=sharpe_estimate,
-        max_drawdown_pct=max_drawdown_pct,
-        stress_test_minus_10pct_inr=stress_inr,
-        stress_test_minus_10pct_portfolio_pct=stress_pct,
+        sector_weights=sector_weights,
+        max_single_stock_cap_pct=round(MAX_STOCK_WEIGHT * 100.0, 1),
+        max_sector_cap_pct=round(MAX_SECTOR_WEIGHT * 100.0, 1),
+        min_cash_buffer_pct=round(MIN_CASH_BUFFER * 100.0, 1),
+        sharpe_estimate=sharpe,
+        max_drawdown_pct=max_dd,
+        stress_test_minus_10pct_inr=round(-capital_inr * invested_weight * 0.10, 2),
+        stress_test_minus_10pct_portfolio_pct=round(-invested_weight * 10.0, 2),
         paper_only_notice=PAPER_ONLY_NOTICE,
-        jargon_definitions={term: langs["en"] for term, langs in BEGINNER_JARGON_DEFINITIONS.items()},
+        jargon_definitions={
+            term: langs["en"] for term, langs in BEGINNER_JARGON_DEFINITIONS.items()
+        },
         audit_log=get_audit_log(),
         generated_at=datetime.now(UTC).isoformat(),
     )
