@@ -16,14 +16,16 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, PlainTextResponse
 
-from backend.agents import RISK_DISCLOSURE, run_research_pipeline
+from backend.agents import GENAI_IMPORT_ERROR, RISK_DISCLOSURE, genai, run_research_pipeline
 from backend.market_data import (
     SUPPORTED_COMPANIES,
     SUPPORTED_TICKERS,
+    YFINANCE_IMPORT_ERROR,
     append_injected_chunk,
     get_market_snapshot,
     list_companies,
     normalize_ticker,
+    yf,
 )
 from backend.portfolio import (
     BEGINNER_JARGON_DEFINITIONS,
@@ -170,9 +172,17 @@ def serve_frontend() -> FileResponse:
 
 
 @app.get("/api/health")
-def health_check() -> Dict[str, str]:
-    """Service liveness endpoint."""
-    return {"status": "ok", "service": "Vektor — Zero-Trust AI Equity Research Desk"}
+def health_check() -> Dict[str, object]:
+    """Service liveness and dependency status endpoint."""
+    return {
+        "status": "ok",
+        "service": "Vektor — Zero-Trust AI Equity Research Desk",
+        "frontend_exists": FRONTEND_INDEX.is_file(),
+        "yfinance_loaded": yf is not None,
+        "genai_loaded": genai is not None,
+        "yfinance_error": YFINANCE_IMPORT_ERROR,
+        "genai_error": GENAI_IMPORT_ERROR,
+    }
 
 
 @app.get("/api/companies")

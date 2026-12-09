@@ -19,17 +19,26 @@ from datetime import datetime, timezone
 from typing import Dict, List, Optional
 from urllib.parse import quote_plus
 
-import feedparser
-import httpx
-import yfinance as yf
+try:
+    import feedparser
+except Exception:  # pragma: no cover - serverless resilience
+    feedparser = None  # type: ignore[assignment]
 
-if os.name != "nt":
-    try:
-        yf_cache_dir = os.path.join(os.environ.get("YF_CACHE_DIR", "/tmp"), "py-yfinance")
-        os.makedirs(yf_cache_dir, exist_ok=True)
-        yf.set_tz_cache_location(yf_cache_dir)
-    except Exception:
-        pass
+import httpx
+
+YFINANCE_IMPORT_ERROR = ""
+try:
+    import yfinance as yf
+    if os.name != "nt":
+        try:
+            yf_cache_dir = os.path.join(os.environ.get("YF_CACHE_DIR", "/tmp"), "py-yfinance")
+            os.makedirs(yf_cache_dir, exist_ok=True)
+            yf.set_tz_cache_location(yf_cache_dir)
+        except Exception:
+            pass
+except Exception as exc:  # pragma: no cover - serverless resilience
+    yf = None  # type: ignore[assignment]
+    YFINANCE_IMPORT_ERROR = str(exc)
 
 from backend.schemas import DocumentChunk
 
@@ -265,6 +274,8 @@ def _fetch_public_rss_entries(timeout_sec: float = 3.0) -> List[Dict[str, str]]:
     if now - cached_at < CACHE_TTL_SECONDS and _RSS_CACHE.get("entries"):
         return list(_RSS_CACHE["entries"])  # type: ignore[arg-type]
 
+    if feedparser is None:
+        return []
     entries: List[Dict[str, str]] = []
     try:
         with httpx.Client(timeout=timeout_sec, follow_redirects=True) as client:
@@ -439,6 +450,8 @@ def _fetch_live_snapshot(ticker: str) -> MarketSnapshot:
     slug = ticker.replace(".NS", "").lower()
     now_iso = datetime.now(timezone.utc).isoformat()
 
+    if yf is None:
+        raise RuntimeError(f"yfinance unavailable: {YFINANCE_IMPORT_ERROR}")
     yf_ticker = yf.Ticker(ticker)
     hist = yf_ticker.history(period="3mo")
     if hist is None or hist.empty or len(hist) < 22:

@@ -14,8 +14,14 @@ import time
 from datetime import datetime, timezone
 from typing import Dict, List, Tuple
 
-from google import genai
-from google.genai import types
+GENAI_IMPORT_ERROR = ""
+try:
+    from google import genai
+    from google.genai import types
+except Exception as exc:  # pragma: no cover - serverless resilience
+    genai = None  # type: ignore[assignment]
+    types = None  # type: ignore[assignment]
+    GENAI_IMPORT_ERROR = str(exc)
 
 from backend.citation_audit import audit_citations
 from backend.firewall import screen_chunks
@@ -327,6 +333,8 @@ def _run_gemini_agents(
         f"EVIDENCE:\n{evidence_block}"
     )
 
+    if genai is None or types is None:
+        raise RuntimeError(f"google-genai unavailable: {GENAI_IMPORT_ERROR}")
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
         model=GEMINI_MODEL,
