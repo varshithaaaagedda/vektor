@@ -9,7 +9,9 @@ Computes Sharpe estimate, max drawdown estimate, and -10% market stress test.
 
 from __future__ import annotations
 
+import logging
 import math
+import threading
 from datetime import datetime, timezone
 from typing import Dict, List
 
@@ -19,6 +21,8 @@ from backend.schemas import (
     PortfolioState,
     ResearchReport,
 )
+
+logger = logging.getLogger(__name__)
 
 MAX_SINGLE_STOCK_CAP = 0.12
 MAX_SECTOR_CAP = 0.25
@@ -53,12 +57,14 @@ BEGINNER_JARGON_DEFINITIONS: Dict[str, Dict[str, str]] = {
     },
 }
 
+_AUDIT_LOCK = threading.RLock()
 _AUDIT_LOG: List[PortfolioAuditEntry] = []
 
 
 def get_audit_log() -> List[PortfolioAuditEntry]:
     """Return recorded 2FA-verified paper rebalance audit entries."""
-    return list(_AUDIT_LOG)
+    with _AUDIT_LOCK:
+        return list(_AUDIT_LOG)
 
 
 def record_rebalance_audit(action: str, otp: str, note: str = "") -> PortfolioAuditEntry:
@@ -70,7 +76,9 @@ def record_rebalance_audit(action: str, otp: str, note: str = "") -> PortfolioAu
         otp_last2=otp[-2:] if len(otp) >= 2 else "",
         note=note or "Paper portfolio rebalance verified via 2FA.",
     )
-    _AUDIT_LOG.append(entry)
+    with _AUDIT_LOCK:
+        _AUDIT_LOG.append(entry)
+    logger.info("Recorded 2FA-verified paper portfolio audit entry: %s", action)
     return entry
 
 

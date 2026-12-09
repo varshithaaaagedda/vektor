@@ -177,7 +177,7 @@
         "trust_tier": 1,
         "title": "RELIANCE.NS Live NSE 3M Price & Volatility",
         "content": "Reliance Industries Limited (RELIANCE.NS) last traded at INR 1324.90 in the Energy sector. 1-month return is +0.37%, 3-month return is +3.59%, and annualized 3-month realized volatility is 31.29%. 52-week range is INR 1152.20 to INR 1611.80.",
-        "published_at": "2026-12-09T15:58:18.583829+00:00",
+        "published_at": "2026-12-09T16:21:18.474128+00:00",
         "corroborated": false
       },
       {
@@ -188,7 +188,7 @@
         "trust_tier": 1,
         "title": "RELIANCE.NS Key Valuation & Financial Ratios",
         "content": "Reliance Industries Limited (RELIANCE.NS) trades at a trailing P/E of 22.03x with a market capitalization of INR 1,792,917 crore. Return on equity is 8.76% and revenue growth is +29.80%.",
-        "published_at": "2026-12-09T15:58:18.583829+00:00",
+        "published_at": "2026-12-09T16:21:18.474128+00:00",
         "corroborated": false
       },
       {
@@ -266,17 +266,17 @@
     },
     "risk_disclosure": "Educational research and paper portfolio simulation only — NOT SEBI-registered investment advice. Markets carry capital risk; past returns do not guarantee future performance.",
     "telemetry": {
-      "firewall_ms": 1.77,
-      "quant_ms": 0.02,
-      "llm_ms": 2.24,
-      "total_ms": 4.88,
+      "firewall_ms": 0.85,
+      "quant_ms": 0.01,
+      "llm_ms": 1.04,
+      "total_ms": 2.38,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_inr": 0.0,
       "mode": "fallback",
       "model": "gemini-3.8-flash"
     },
-    "generated_at": "2026-12-09T15:58:22.719956+00:00"
+    "generated_at": "2026-12-09T16:21:21.962394+00:00"
   },
   {
     "ticker": "TCS.NS",
@@ -447,7 +447,7 @@
         "trust_tier": 1,
         "title": "TCS.NS Live NSE 3M Price & Volatility",
         "content": "Tata Consultancy Services Limited (TCS.NS) last traded at INR 2693.00 in the Technology sector. 1-month return is +7.78%, 3-month return is +22.61%, and annualized 3-month realized volatility is 33.31%. 52-week range is INR 1976.80 to INR 3350.00.",
-        "published_at": "2026-12-09T15:58:22.720066+00:00",
+        "published_at": "2026-12-09T16:21:21.962473+00:00",
         "corroborated": false
       },
       {
@@ -458,7 +458,7 @@
         "trust_tier": 1,
         "title": "TCS.NS Key Valuation & Financial Ratios",
         "content": "Tata Consultancy Services Limited (TCS.NS) trades at a trailing P/E of 18.86x with a market capitalization of INR 974,351 crore. Return on equity is 45.57% and revenue growth is +11.20%.",
-        "published_at": "2026-12-09T15:58:22.720066+00:00",
+        "published_at": "2026-12-09T16:21:21.962473+00:00",
         "corroborated": false
       },
       {
@@ -514,17 +514,17 @@
     },
     "risk_disclosure": "Educational research and paper portfolio simulation only — NOT SEBI-registered investment advice. Markets carry capital risk; past returns do not guarantee future performance.",
     "telemetry": {
-      "firewall_ms": 1.92,
-      "quant_ms": 0.02,
-      "llm_ms": 2.89,
-      "total_ms": 5.68,
+      "firewall_ms": 0.29,
+      "quant_ms": 0.01,
+      "llm_ms": 0.44,
+      "total_ms": 0.95,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_inr": 0.0,
       "mode": "fallback",
       "model": "gemini-3.8-flash"
     },
-    "generated_at": "2026-12-09T15:58:24.440660+00:00"
+    "generated_at": "2026-12-09T16:21:22.534626+00:00"
   },
   {
     "ticker": "HDFCBANK.NS",
@@ -704,7 +704,7 @@
         "trust_tier": 1,
         "title": "HDFCBANK.NS Live NSE 3M Price & Volatility",
         "content": "HDFC Bank Limited (HDFCBANK.NS) last traded at INR 866.50 in the Financial Services sector. 1-month return is +9.93%, 3-month return is +26.11%, and annualized 3-month realized volatility is 25.28%. 52-week range is INR 669.20 to INR 1006.40.",
-        "published_at": "2026-12-09T15:58:24.440762+00:00",
+        "published_at": "2026-12-09T16:21:22.534672+00:00",
         "corroborated": false
       },
       {
@@ -715,7 +715,7 @@
         "trust_tier": 1,
         "title": "HDFCBANK.NS Key Valuation & Financial Ratios",
         "content": "HDFC Bank Limited (HDFCBANK.NS) trades at a trailing P/E of 18.90x with a market capitalization of INR 1,337,434 crore. Return on equity is 11.00% and revenue growth is +80.80%.",
-        "published_at": "2026-12-09T15:58:24.440762+00:00",
+        "published_at": "2026-12-09T16:21:22.534672+00:00",
         "corroborated": false
       },
       {
@@ -782,17 +782,17 @@
     },
     "risk_disclosure": "Educational research and paper portfolio simulation only — NOT SEBI-registered investment advice. Markets carry capital risk; past returns do not guarantee future performance.",
     "telemetry": {
-      "firewall_ms": 2.44,
-      "quant_ms": 0.02,
-      "llm_ms": 2.06,
-      "total_ms": 5.37,
+      "firewall_ms": 0.81,
+      "quant_ms": 0.01,
+      "llm_ms": 1.37,
+      "total_ms": 12.45,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_inr": 0.0,
       "mode": "fallback",
       "model": "gemini-3.8-flash"
     },
-    "generated_at": "2026-12-09T15:58:25.924297+00:00"
+    "generated_at": "2026-12-09T16:21:23.240909+00:00"
   },
   {
     "ticker": "INFY.NS",
@@ -963,7 +963,7 @@
         "trust_tier": 1,
         "title": "INFY.NS Live NSE 3M Price & Volatility",
         "content": "Infosys Limited (INFY.NS) last traded at INR 1252.80 in the Technology sector. 1-month return is +6.04%, 3-month return is +23.82%, and annualized 3-month realized volatility is 33.10%. 52-week range is INR 980.40 to INR 1728.00.",
-        "published_at": "2026-12-09T15:58:25.924400+00:00",
+        "published_at": "2026-12-09T16:21:23.241015+00:00",
         "corroborated": false
       },
       {
@@ -974,7 +974,7 @@
         "trust_tier": 1,
         "title": "INFY.NS Key Valuation & Financial Ratios",
         "content": "Infosys Limited (INFY.NS) trades at a trailing P/E of 16.59x with a market capitalization of INR 507,467 crore. Return on equity is 29.95% and revenue growth is +1.40%.",
-        "published_at": "2026-12-09T15:58:25.924400+00:00",
+        "published_at": "2026-12-09T16:21:23.241015+00:00",
         "corroborated": false
       },
       {
@@ -1030,17 +1030,17 @@
     },
     "risk_disclosure": "Educational research and paper portfolio simulation only — NOT SEBI-registered investment advice. Markets carry capital risk; past returns do not guarantee future performance.",
     "telemetry": {
-      "firewall_ms": 1.0,
-      "quant_ms": 0.02,
-      "llm_ms": 1.28,
-      "total_ms": 3.06,
+      "firewall_ms": 0.66,
+      "quant_ms": 0.01,
+      "llm_ms": 0.76,
+      "total_ms": 3.99,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_inr": 0.0,
       "mode": "fallback",
       "model": "gemini-3.8-flash"
     },
-    "generated_at": "2026-12-09T15:58:26.859129+00:00"
+    "generated_at": "2026-12-09T16:21:23.970376+00:00"
   },
   {
     "ticker": "ICICIBANK.NS",
@@ -1220,7 +1220,7 @@
         "trust_tier": 1,
         "title": "ICICIBANK.NS Live NSE 3M Price & Volatility",
         "content": "ICICI Bank Limited (ICICIBANK.NS) last traded at INR 1665.30 in the Financial Services sector. 1-month return is +5.99%, 3-month return is +19.88%, and annualized 3-month realized volatility is 27.61%. 52-week range is INR 1187.60 to INR 1685.10.",
-        "published_at": "2026-12-09T15:58:26.859232+00:00",
+        "published_at": "2026-12-09T16:21:23.970526+00:00",
         "corroborated": false
       },
       {
@@ -1231,7 +1231,7 @@
         "trust_tier": 1,
         "title": "ICICIBANK.NS Key Valuation & Financial Ratios",
         "content": "ICICI Bank Limited (ICICIBANK.NS) trades at a trailing P/E of 20.27x with a market capitalization of INR 1,196,812 crore. Return on equity is 16.49% and revenue growth is +15.80%.",
-        "published_at": "2026-12-09T15:58:26.859232+00:00",
+        "published_at": "2026-12-09T16:21:23.970526+00:00",
         "corroborated": false
       },
       {
@@ -1287,16 +1287,16 @@
     },
     "risk_disclosure": "Educational research and paper portfolio simulation only — NOT SEBI-registered investment advice. Markets carry capital risk; past returns do not guarantee future performance.",
     "telemetry": {
-      "firewall_ms": 0.93,
-      "quant_ms": 0.02,
-      "llm_ms": 1.49,
-      "total_ms": 3.5,
+      "firewall_ms": 0.43,
+      "quant_ms": 0.01,
+      "llm_ms": 0.76,
+      "total_ms": 1.68,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_inr": 0.0,
       "mode": "fallback",
       "model": "gemini-3.8-flash"
     },
-    "generated_at": "2026-12-09T15:58:28.271033+00:00"
+    "generated_at": "2026-12-09T16:21:24.657457+00:00"
   }
 ]

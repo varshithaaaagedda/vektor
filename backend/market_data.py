@@ -13,10 +13,11 @@ import logging
 import math
 import os
 import re
+import threading
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Dict, List, Optional
+from typing import Dict, List
 from urllib.parse import quote_plus
 
 try:
@@ -34,17 +35,18 @@ try:
             yf_cache_dir = os.path.join(os.environ.get("YF_CACHE_DIR", "/tmp"), "py-yfinance")
             os.makedirs(yf_cache_dir, exist_ok=True)
             yf.set_tz_cache_location(yf_cache_dir)
-        except Exception:
-            pass
+        except Exception as exc:
+            logger_msg = str(exc)  # noqa: F841
 except Exception as exc:  # pragma: no cover - serverless resilience
     yf = None  # type: ignore[assignment]
     YFINANCE_IMPORT_ERROR = str(exc)
 
-from backend.schemas import DocumentChunk
+from backend.schemas import CompanySummary, DocumentChunk
 
 logger = logging.getLogger(__name__)
 
-CACHE_TTL_SECONDS = 300  # 5-minute TTL cache
+CACHE_TTL_SECONDS = 60  # 60-second thread-safe TTL cache
+TICKER_PATTERN = re.compile(r"^[A-Z0-9]{1,15}\.NS$")
 
 SUPPORTED_COMPANIES: Dict[str, Dict[str, object]] = {
     "RELIANCE.NS": {
@@ -230,16 +232,23 @@ class MarketSnapshot:
     fetched_at: float = field(default_factory=time.time)
 
 
+_CACHE_LOCK = threading.RLock()
 _MARKET_CACHE: Dict[str, MarketSnapshot] = {}
 _RSS_CACHE: Dict[str, object] = {"fetched_at": 0.0, "entries": []}
 _INJECTED_FEED_CHUNKS: Dict[str, List[DocumentChunk]] = {}
 
 
 def normalize_ticker(ticker: str) -> str:
-    """Normalize an NSE ticker symbol to upper-case `.NS` format."""
+    """Validate and normalize an NSE ticker symbol against ^[A-Z0-9]{1,15}\\.NS$ and allowlist."""
     cleaned = ticker.strip().upper()
+    if not cleaned:
+        raise ValueError("Ticker symbol cannot be empty.")
     if not cleaned.endswith(".NS") and f"{cleaned}.NS" in SUPPORTED_COMPANIES:
         cleaned = f"{cleaned}.NS"
+    if not TICKER_PATTERN.match(cleaned):
+        raise ValueError(
+            f"Invalid NSE ticker format '{ticker}'. Expected pattern ^[A-Z0-9]{{1,15}}\\.NS$."
+        )
     if cleaned not in SUPPORTED_COMPANIES:
         raise ValueError(
             f"Unsupported ticker '{ticker}'. Supported NSE tickers: {', '.join(SUPPORTED_TICKERS)}"
@@ -249,30 +258,34 @@ def normalize_ticker(ticker: str) -> str:
 
 def clear_caches() -> None:
     """Clear market, RSS, and injected feed caches (primarily for testing)."""
-    _MARKET_CACHE.clear()
-    _RSS_CACHE["fetched_at"] = 0.0
-    _RSS_CACHE["entries"] = []
-    _INJECTED_FEED_CHUNKS.clear()
+    with _CACHE_LOCK:
+        _MARKET_CACHE.clear()
+        _RSS_CACHE["fetched_at"] = 0.0
+        _RSS_CACHE["entries"] = []
+        _INJECTED_FEED_CHUNKS.clear()
 
 
 def append_injected_chunk(ticker: str, chunk: DocumentChunk) -> None:
     """Append a live injected DocumentChunk to a ticker's feed."""
     norm = normalize_ticker(ticker)
-    _INJECTED_FEED_CHUNKS.setdefault(norm, []).append(chunk)
+    with _CACHE_LOCK:
+        _INJECTED_FEED_CHUNKS.setdefault(norm, []).append(chunk)
 
 
 def get_injected_chunks(ticker: str) -> List[DocumentChunk]:
     """Return all injected chunks currently attached to a ticker."""
     norm = normalize_ticker(ticker)
-    return list(_INJECTED_FEED_CHUNKS.get(norm, []))
+    with _CACHE_LOCK:
+        return list(_INJECTED_FEED_CHUNKS.get(norm, []))
 
 
 def _fetch_public_rss_entries(timeout_sec: float = 3.0) -> List[Dict[str, str]]:
-    """Fetch public Indian business RSS items with a 5-minute TTL cache."""
+    """Fetch public Indian business RSS items with a thread-safe 60-second TTL cache."""
     now = time.time()
-    cached_at = float(_RSS_CACHE.get("fetched_at", 0.0))
-    if now - cached_at < CACHE_TTL_SECONDS and _RSS_CACHE.get("entries"):
-        return list(_RSS_CACHE["entries"])  # type: ignore[arg-type]
+    with _CACHE_LOCK:
+        cached_at = float(_RSS_CACHE.get("fetched_at", 0.0))
+        if now - cached_at < CACHE_TTL_SECONDS and _RSS_CACHE.get("entries"):
+            return list(_RSS_CACHE["entries"])  # type: ignore[arg-type]
 
     if feedparser is None:
         return []
@@ -308,8 +321,9 @@ def _fetch_public_rss_entries(timeout_sec: float = 3.0) -> List[Dict[str, str]]:
         logger.debug("RSS client error: %s", exc)
 
     if entries:
-        _RSS_CACHE["fetched_at"] = now
-        _RSS_CACHE["entries"] = entries
+        with _CACHE_LOCK:
+            _RSS_CACHE["fetched_at"] = now
+            _RSS_CACHE["entries"] = entries
     return entries
 
 
@@ -576,11 +590,14 @@ def get_market_snapshot(
     """Return a cached or freshly fetched MarketSnapshot plus any injected feed chunks."""
     norm = normalize_ticker(ticker)
     now = time.time()
-    cached = _MARKET_CACHE.get(norm)
+    with _CACHE_LOCK:
+        cached = _MARKET_CACHE.get(norm)
+        if cached is not None and not force_refresh and (now - cached.fetched_at) < CACHE_TTL_SECONDS:
+            base_snapshot = cached
+        else:
+            base_snapshot = None  # type: ignore[assignment]
 
-    if cached is not None and not force_refresh and (now - cached.fetched_at) < CACHE_TTL_SECONDS:
-        base_snapshot = cached
-    else:
+    if base_snapshot is None:
         if allow_live:
             try:
                 base_snapshot = _fetch_live_snapshot(norm)
@@ -589,7 +606,8 @@ def get_market_snapshot(
                 base_snapshot = _build_fallback_snapshot(norm)
         else:
             base_snapshot = _build_fallback_snapshot(norm)
-        _MARKET_CACHE[norm] = base_snapshot
+        with _CACHE_LOCK:
+            _MARKET_CACHE[norm] = base_snapshot
 
     injected = get_injected_chunks(norm)
     combined_chunks = list(base_snapshot.chunks) + injected
@@ -609,24 +627,24 @@ def get_market_snapshot(
     )
 
 
-def list_companies(allow_live: bool = True) -> List[Dict[str, object]]:
+def list_companies(allow_live: bool = True) -> List[CompanySummary]:
     """Return summary metadata for all 5 supported NSE tickers."""
-    results: List[Dict[str, object]] = []
+    results: List[CompanySummary] = []
     for ticker in SUPPORTED_TICKERS:
         snap = get_market_snapshot(ticker, allow_live=allow_live)
         results.append(
-            {
-                "ticker": snap.ticker,
-                "company_name": snap.company_name,
-                "sector": snap.sector,
-                "current_price": snap.current_price,
-                "return_1m_pct": snap.return_1m_pct,
-                "return_3m_pct": snap.return_3m_pct,
-                "realized_vol_pct": snap.realized_vol_pct,
-                "trailing_pe": snap.trailing_pe,
-                "market_cap_inr_cr": snap.market_cap_inr_cr,
-                "data_mode": snap.data_mode,
-                "chunks_count": len(snap.chunks),
-            }
+            CompanySummary(
+                ticker=snap.ticker,
+                company_name=snap.company_name,
+                sector=snap.sector,
+                current_price=snap.current_price,
+                return_1m_pct=snap.return_1m_pct,
+                return_3m_pct=snap.return_3m_pct,
+                realized_vol_pct=snap.realized_vol_pct,
+                trailing_pe=snap.trailing_pe,
+                market_cap_inr_cr=snap.market_cap_inr_cr,
+                data_mode=snap.data_mode,
+                chunks_count=len(snap.chunks),
+            )
         )
     return results

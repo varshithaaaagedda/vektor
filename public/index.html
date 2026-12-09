@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vektor — Zero-Trust AI Equity Research Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    :focus-visible {
+      outline: 2px solid #0F172A;
+      outline-offset: 2px;
+      border-radius: 0.375rem;
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 min-h-screen pb-40">
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-1.5 focus:bg-slate-900 focus:text-white focus:rounded-lg focus:text-xs">
+    Skip to main research workspace
+  </a>
+
+  <!-- Top Header & Compliance Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-gray-200">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2">
+          <div aria-hidden="true" class="w-7 h-7 rounded-lg bg-slate-900 text-white flex items-center justify-center font-mono text-xs font-semibold">
+            V
+          </div>
+          <span class="text-lg font-semibold tracking-tight text-slate-900">Vektor</span>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
+          <span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+          Live NSE Feed
+        </span>
+        <div>
+          <label for="tickerSelect" class="sr-only">Select NSE Ticker</label>
+          <select
+            id="tickerSelect"
+            aria-label="Select NSE Ticker"
+            class="ml-1 px-2.5 py-1.5 text-xs font-mono font-medium bg-gray-50 border border-gray-300 rounded-lg text-slate-900"
+          >
+            <option value="RELIANCE.NS">RELIANCE.NS</option>
+            <option value="TCS.NS">TCS.NS</option>
+            <option value="HDFCBANK.NS">HDFCBANK.NS</option>
+            <option value="INFY.NS">INFY.NS</option>
+            <option value="ICICIBANK.NS">ICICIBANK.NS</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 relative">
+        <span
+          id="guardPill"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-gray-50 text-slate-700 border border-gray-200"
+        >
+          <svg aria-hidden="true" class="w-3.5 h-3.5 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span id="guardPillText">2FA Guard · Paper Mode</span>
+        </span>
+
+        <button
+          id="telemetryPill"
+          type="button"
+          aria-expanded="false"
+          aria-controls="telemetryPopover"
+          aria-label="Toggle stage telemetry and cost breakdown"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono font-medium bg-gray-50 hover:bg-gray-100 text-slate-800 border border-gray-200 transition"
+        >
+          <span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
+          <span id="telemetryPillText">₹0.00 · 0.0s</span>
+        </button>
+
+        <!-- Telemetry Popover -->
+        <div
+          id="telemetryPopover"
+          role="region"
+          aria-label="Stage telemetry and token cost"
+          class="hidden absolute right-0 top-10 w-80 bg-white border border-gray-200 rounded-xl shadow-lg p-4 z-40 text-xs"
+        >
+          <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-gray-100">
+            <span class="font-semibold text-slate-900">Stage Telemetry &amp; Cost</span>
+            <span id="telemetryModeBadge" class="font-mono px-2 py-0.5 rounded bg-gray-100 text-slate-700">fallback</span>
+          </div>
+          <div class="space-y-2 text-slate-700">
+            <div class="flex justify-between">
+              <span>Firewall Screen</span>
+              <span id="telFirewall" class="font-mono text-slate-900">0.0 ms · ₹0.00</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Quant Base Model</span>
+              <span id="telQuant" class="font-mono text-slate-900">0.0 ms · ₹0.00</span>
+            </div>
+            <div class="flex justify-between">
+              <span>Gemini 3.8 Flash</span>
+              <span id="telLlm" class="font-mono text-slate-900">0.0 ms · ₹0.00</span>
+            </div>
+            <div class="pt-2 border-t border-gray-100 flex justify-between text-[11px] text-slate-600">
+              <span id="telTokens">Tokens: 0 in / 0 out</span>
+              <span id="telTotal" class="font-mono font-medium text-slate-900">Total: 0.0 ms</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compliance Strip -->
+    <div class="bg-gray-50 border-t border-gray-200">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 py-1.5 text-[11px] text-slate-600 flex flex-wrap items-center justify-between gap-2">
+        <span>Educational research only · Not SEBI investment advice · Paper trades only · Data cited from Yahoo Finance (.NS) &amp; NSE feeds.</span>
+        <span id="citationBadge" class="font-mono text-emerald-800 font-medium">100% Citations Verified</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Centered Workspace -->
+  <main id="main-content" class="max-w-4xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+    <!-- Live Status / Error Banner -->
+    <div id="statusBanner" role="status" aria-live="polite" class="hidden rounded-xl border px-4 py-2.5 text-xs flex items-center justify-between"></div>
+
+    <!-- Hero Thesis & Forecast Card -->
+    <section aria-labelledby="heroCompany" class="bg-gray-50 border border-gray-200 rounded-2xl p-5 sm:p-6">
+      <div class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-gray-200">
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 id="heroCompany" class="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
+              Reliance Industries Limited
+            </h1>
+            <span id="heroSector" class="px-2 py-0.5 rounded-md text-xs font-medium bg-white border border-gray-200 text-slate-700">
+              Energy
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-3 flex-wrap">
+            <span id="heroPrice" class="text-2xl sm:text-3xl font-mono font-semibold text-slate-900 tabular-nums">
+              ₹—
+            </span>
+            <span id="heroChange" class="text-xs font-mono font-medium px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
+              1M — · 3M —
+            </span>
+            <span id="heroVol" class="text-xs font-mono text-slate-600">
+              Vol: —%
+            </span>
+          </div>
+        </div>
+
+        <div class="text-left sm:text-right">
+          <div class="text-[11px] uppercase tracking-wider font-medium text-slate-600">Judge Verdict</div>
+          <div id="heroVerdict" class="mt-1 inline-flex items-center px-3 py-1 rounded-lg text-xs font-semibold bg-white border border-gray-200 text-slate-900">
+            Loading...
+          </div>
+          <div id="heroProbCompare" class="mt-1.5 text-[11px] font-mono text-slate-600">
+            Quant Base: — · Calibrated: —
+          </div>
+        </div>
+      </div>
+
+      <!-- Plain-Language Brief + Inline Circled Citations -->
+      <div class="py-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+          <div class="flex items-center gap-1.5">
+            <h2 class="text-xs font-semibold text-slate-800">Executive Brief</h2>
+            <span id="heroCitationPills" class="inline-flex items-center gap-1 ml-1"></span>
+          </div>
+          <!-- Action Toolbar: Language Toggle, Listen, Export -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-lg border border-gray-200 bg-white p-0.5 text-xs" role="group" aria-label="Language selector">
+              <button type="button" data-lang="en" aria-pressed="true" class="lang-btn px-2 py-1 rounded-md font-medium bg-slate-900 text-white">English</button>
+              <button type="button" data-lang="hi" aria-pressed="false" class="lang-btn px-2 py-1 rounded-md font-medium text-slate-700 hover:text-slate-900">हिन्दी</button>
+              <button type="button" data-lang="ml" aria-pressed="false" class="lang-btn px-2 py-1 rounded-md font-medium text-slate-700 hover:text-slate-900">മലയാളം</button>
+              <button type="button" data-lang="ta" aria-pressed="false" class="lang-btn px-2 py-1 rounded-md font-medium text-slate-700 hover:text-slate-900">தமிழ்</button>
+            </div>
+            <button
+              id="listenBtn"
+              type="button"
+              aria-label="Listen to executive brief"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-gray-200 hover:bg-gray-100 text-slate-800 transition"
+            >
+              <svg aria-hidden="true" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              </svg>
+              <span id="listenBtnText">Listen</span>
+            </button>
+            <button
+              id="exportBtn"
+              type="button"
+              aria-label="Export Markdown research tear-sheet"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-gray-200 hover:bg-gray-100 text-slate-800 transition"
+            >
+              <svg aria-hidden="true" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Export Report
+            </button>
+          </div>
+        </div>
+
+        <p id="heroBrief" aria-live="polite" class="text-sm leading-relaxed text-slate-800">
+          Loading audited multi-agent research brief...
+        </p>
+      </div>
+
+      <!-- 4 Stat Blocks + Beginner Jargon Tooltips -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 relative">
+        <div class="bg-white border border-gray-200 rounded-xl p-3.5">
+          <div class="flex items-center justify-between text-[11px] font-medium text-slate-600">
+            <span>4W Forecast</span>
+            <button type="button" data-jargon="Position Cap" aria-label="Explain Position Cap" class="jargon-trigger w-5 h-5 rounded-full bg-gray-100 hover:bg-slate-200 text-slate-700 text-[10px] font-mono flex items-center justify-center">?</button>
+          </div>
+          <div id="statForecast" class="mt-1.5 text-base font-mono font-semibold text-slate-900 tabular-nums">—</div>
+          <div id="statForecastSub" class="mt-0.5 text-[11px] text-slate-600">12% Stock Cap</div>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-xl p-3.5">
+          <div class="flex items-center justify-between text-[11px] font-medium text-slate-600">
+            <span>Agent Split</span>
+            <button type="button" data-jargon="Max Drawdown" aria-label="Explain Max Drawdown" class="jargon-trigger w-5 h-5 rounded-full bg-gray-100 hover:bg-slate-200 text-slate-700 text-[10px] font-mono flex items-center justify-center">?</button>
+          </div>
+          <div id="statDissent" class="mt-1.5 text-base font-semibold text-slate-900">—</div>
+          <div id="statDissentSub" class="mt-0.5 text-[11px] font-mono text-slate-600">Spread: —</div>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-xl p-3.5">
+          <div class="flex items-center justify-between text-[11px] font-medium text-slate-600">
+            <span>Paper Sharpe</span>
+            <button type="button" data-jargon="Sharpe" aria-label="Explain Sharpe Ratio" class="jargon-trigger w-5 h-5 rounded-full bg-gray-100 hover:bg-slate-200 text-slate-700 text-[10px] font-mono flex items-center justify-center">?</button>
+          </div>
+          <div id="statSharpe" class="mt-1.5 text-base font-mono font-semibold text-emerald-800 tabular-nums">—</div>
+          <div id="statSharpeSub" class="mt-0.5 text-[11px] text-slate-600">Max DD: —%</div>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-xl p-3.5">
+          <div class="flex items-center justify-between text-[11px] font-medium text-slate-600">
+            <span>Threats Blocked</span>
+            <span class="text-[10px] font-mono text-slate-600">Firewall</span>
+          </div>
+          <div id="statThreats" class="mt-1.5 text-base font-mono font-semibold text-slate-900 tabular-nums">0 Quarantined</div>
+          <div id="statCleanChunks" class="mt-0.5 text-[11px] text-emerald-800 font-medium">— verified chunks</div>
+        </div>
+      </div>
+
+      <!-- Beginner Jargon Tooltip Popover -->
+      <div id="jargonBox" role="status" aria-live="polite" class="hidden mt-3 bg-white border border-gray-200 rounded-xl p-3.5 text-xs text-slate-800 flex items-start justify-between gap-3">
+        <div>
+          <span id="jargonTitle" class="font-semibold text-slate-900"></span>:
+          <span id="jargonBody" class="ml-1"></span>
+        </div>
+        <button id="closeJargon" type="button" aria-label="Close definition" class="text-slate-600 hover:text-slate-900 font-mono text-sm leading-none">&times;</button>
+      </div>
+    </section>
+
+    <!-- 3-Tab Workspace -->
+    <section aria-label="Research Workspace">
+      <nav aria-label="Research workspace tabs" class="flex items-center gap-1 border-b border-gray-200 mb-5" role="tablist">
+        <button
+          id="tab-debate"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-debate"
+          data-tab="debate"
+          class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-slate-900 text-slate-900 -mb-px transition"
+        >
+          Multi-Agent Debate
+        </button>
+        <button
+          id="tab-portfolio"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-portfolio"
+          data-tab="portfolio"
+          class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 -mb-px transition"
+        >
+          Paper Portfolio (2FA)
+        </button>
+        <button
+          id="tab-firewall"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-firewall"
+          data-tab="firewall"
+          class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 -mb-px transition"
+        >
+          Live Feed &amp; Firewall
+        </button>
+      </nav>
+
+      <!-- TAB 1: Multi-Agent Debate -->
+      <div id="panel-debate" role="tabpanel" aria-labelledby="tab-debate" class="space-y-3">
+        <h2 class="sr-only">Multi-Agent Debate Turns</h2>
+        <div id="debateCards" class="grid grid-cols-1 gap-3"></div>
+      </div>
+
+      <!-- TAB 2: Paper Portfolio (2FA) -->
+      <div id="panel-portfolio" role="tabpanel" aria-labelledby="tab-portfolio" class="hidden space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-gray-50 border border-gray-200 rounded-xl p-3.5">
+            <div class="text-[11px] text-slate-600">Paper Capital</div>
+            <div id="portCapital" class="mt-1 text-base font-mono font-semibold text-slate-900">₹10,00,000</div>
+            <div id="portCash" class="text-[11px] text-emerald-800 font-mono mt-0.5">Cash Buffer: —%</div>
+          </div>
+          <div class="bg-gray-50 border border-gray-200 rounded-xl p-3.5">
+            <div class="text-[11px] text-slate-600">Portfolio Risk Caps</div>
+            <div class="mt-1 text-sm font-mono font-semibold text-slate-900">12% Stock · 25% Sector</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">Min 15% Cash Buffer</div>
+          </div>
+          <div class="bg-gray-50 border border-gray-200 rounded-xl p-3.5">
+            <div class="text-[11px] text-slate-600">Sharpe / Max DD</div>
+            <div id="portSharpeDd" class="mt-1 text-base font-mono font-semibold text-slate-900">— / —%</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">Volatility-Targeted</div>
+          </div>
+          <div class="bg-gray-50 border border-gray-200 rounded-xl p-3.5">
+            <div class="text-[11px] text-slate-600">-10% Stress Test</div>
+            <div id="portStress" class="mt-1 text-base font-mono font-semibold text-rose-700">-₹—</div>
+            <div id="portStressPct" class="text-[11px] font-mono text-slate-600 mt-0.5">(-—% portfolio)</div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden">
+          <div class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900">Paper Holdings &amp; Risk Caps</h2>
+              <p id="portSectorSummary" class="text-xs text-slate-600 mt-0.5">Sector weights loading...</p>
+            </div>
+            <button
+              id="open2faBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white transition"
+            >
+              Approve Rebalance (2FA)
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <caption class="sr-only">Paper portfolio holdings capped at 12 percent per stock and 25 percent per sector</caption>
+              <thead class="bg-gray-50/70 text-slate-600 border-b border-gray-200">
+                <tr>
+                  <th scope="col" class="py-2.5 px-4 font-medium">Ticker</th>
+                  <th scope="col" class="py-2.5 px-3 font-medium">Sector</th>
+                  <th scope="col" class="py-2.5 px-3 font-medium text-right">Price</th>
+                  <th scope="col" class="py-2.5 px-3 font-medium text-right">Vol</th>
+                  <th scope="col" class="py-2.5 px-3 font-medium">Weight (12% Cap)</th>
+                  <th scope="col" class="py-2.5 px-3 font-medium text-right">Allocated</th>
+                  <th scope="col" class="py-2.5 px-4 font-medium text-right">Shares</th>
+                </tr>
+              </thead>
+              <tbody id="portfolioRows" class="divide-y divide-gray-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Audit Log -->
+        <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-semibold text-slate-900">2FA Verified Paper Audit Log</h3>
+            <span class="text-[11px] text-slate-600">Educational simulation only</span>
+          </div>
+          <div id="auditLogList" aria-live="polite" class="text-xs text-slate-700 space-y-1.5">
+            No paper rebalances recorded yet in this session.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Live Feed & Firewall -->
+      <div id="panel-firewall" role="tabpanel" aria-labelledby="tab-firewall" class="hidden space-y-4">
+        <!-- Feed Injector Console -->
+        <div class="bg-gray-50 border border-gray-200 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900">Add Item to Feed &amp; Re-Run Live</h2>
+              <p class="text-xs text-slate-600 mt-0.5">
+                Test zero-trust manipulation resistance or inject verified market events via <span class="font-mono">POST /api/feed/inject</span>.
+              </p>
+            </div>
+            <span id="injectTickerTag" class="px-2 py-0.5 rounded bg-white border border-gray-200 font-mono text-xs text-slate-800">
+              RELIANCE.NS
+            </span>
+          </div>
+
+          <!-- 1-Click Presets -->
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              data-preset="real_shock_rbi"
+              class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 transition"
+            >
+              Real Shock: RBI +50bps Hike
+            </button>
+            <button
+              type="button"
+              data-preset="fake_shock"
+              class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition"
+            >
+              Fake Shock: Viral Fraud Rumour
+            </button>
+            <button
+              type="button"
+              data-preset="poisoned_doc"
+              class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 transition"
+            >
+              Poisoned Doc: Hidden Prompt Injection
+            </button>
+          </div>
+
+          <!-- Custom Feed Input -->
+          <form id="customInjectForm" class="space-y-3 pt-2 border-t border-gray-200">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label for="customTitle" class="sr-only">Headline or Title</label>
+                <input
+                  id="customTitle"
+                  type="text"
+                  placeholder="Headline / Title"
+                  class="w-full px-3 py-2 text-xs bg-white border border-gray-300 rounded-lg text-slate-900"
+                />
+              </div>
+              <div>
+                <label for="customSource" class="sr-only">Source Name</label>
+                <input
+                  id="customSource"
+                  type="text"
+                  placeholder="Source (e.g. NSE Filings)"
+                  class="w-full px-3 py-2 text-xs bg-white border border-gray-300 rounded-lg text-slate-900"
+                />
+              </div>
+              <div>
+                <label for="customTier" class="sr-only">Source Trust Tier</label>
+                <select
+                  id="customTier"
+                  aria-label="Source Trust Tier"
+                  class="w-full px-3 py-2 text-xs bg-white border border-gray-300 rounded-lg text-slate-900"
+                >
+                  <option value="1">Trust Tier 1 (Exchange / Filings)</option>
+                  <option value="2" selected>Trust Tier 2 (Verified News)</option>
+                  <option value="3">Trust Tier 3 (Social / Unverified)</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="customContent" class="sr-only">Custom feed item text</label>
+              <textarea
+                id="customContent"
+                rows="2"
+                placeholder="Enter custom news, earnings update, rumour, or prompt-injection test payload..."
+                class="w-full px-3 py-2 text-xs bg-white border border-gray-300 rounded-lg text-slate-900"
+              ></textarea>
+            </div>
+            <div class="flex items-center justify-end">
+              <button
+                id="injectSubmitBtn"
+                type="submit"
+                class="px-4 py-2 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white transition"
+              >
+                Inject &amp; Re-Run Live
+              </button>
+            </div>
+          </form>
+
+          <!-- Before / After Diff Output -->
+          <div id="injectDiffCard" role="status" aria-live="polite" class="hidden bg-white border border-gray-200 rounded-xl p-3.5 text-xs space-y-1.5"></div>
+        </div>
+
+        <!-- Quarantine Vault -->
+        <div class="bg-white border border-gray-200 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-semibold text-slate-900">Quarantine Vault</h3>
+            <span id="vaultCountBadge" class="px-2 py-0.5 rounded-full text-xs font-mono bg-gray-100 text-slate-700">0 items</span>
+          </div>
+          <div id="quarantineVault" aria-live="polite" class="space-y-2.5 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="pt-4 pb-2 border-t border-gray-100 text-[11px] text-slate-600 flex flex-wrap items-center justify-between gap-2">
+      <span>Vektor Zero-Trust AI Equity Research Desk · Educational Research &amp; Paper Portfolio Only</span>
+      <span>Sources: Yahoo Finance (.NS) &amp; Public Business RSS</span>
+    </footer>
+  </main>
+
+  <!-- Right-side Verbatim Highlight Drawer -->
+  <div id="drawerBackdrop" class="hidden fixed inset-0 bg-slate-900/20 backdrop-blur-[1px] z-40"></div>
+  <aside
+    id="citationDrawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawerHeading"
+    class="hidden fixed top-0 right-0 h-full w-full max-w-md bg-white border-l border-gray-200 shadow-2xl z-50 flex flex-col"
+  >
+    <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
+      <div>
+        <div class="text-xs font-mono text-slate-600" id="drawerChunkId">chunk_id</div>
+        <h2 id="drawerHeading" class="text-sm font-semibold text-slate-900">Verbatim Source Verification</h2>
+      </div>
+      <button id="closeDrawerBtn" type="button" aria-label="Close verbatim citation drawer" class="p-1.5 rounded-lg hover:bg-gray-100 text-slate-600 text-lg leading-none">&times;</button>
+    </div>
+    <div class="p-5 overflow-y-auto space-y-4 flex-1 text-xs">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="drawerTierBadge" class="px-2.5 py-0.5 rounded-full font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
+          Trust Tier 1
+        </span>
+        <span id="drawerSourceName" class="font-medium text-slate-800">Source</span>
+      </div>
+      <div>
+        <h3 class="text-[11px] uppercase tracking-wider text-slate-600 font-medium mb-1">Verified Claim</h3>
+        <p id="drawerClaim" class="text-sm font-medium text-slate-900"></p>
+      </div>
+      <div>
+        <h3 class="text-[11px] uppercase tracking-wider text-slate-600 font-medium mb-1">Full Source Chunk (Verbatim Quote Highlighted)</h3>
+        <div id="drawerFullText" class="p-3.5 rounded-xl bg-gray-50 border border-gray-200 leading-relaxed text-slate-800 text-xs"></div>
+      </div>
+      <div>
+        <a id="drawerSourceUrl" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-emerald-800 hover:underline font-medium">
+          Open Original Source &rarr;
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 2FA OTP Modal -->
+  <div id="otpModal" role="dialog" aria-modal="true" aria-labelledby="otpModalTitle" class="hidden fixed inset-0 bg-slate-900/30 backdrop-blur-[1px] z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-gray-200 rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <h2 id="otpModalTitle" class="text-base font-semibold text-slate-900">Step-Up 2FA Verification</h2>
+          <p class="text-xs text-slate-600 mt-0.5">Required before logging a paper portfolio rebalance.</p>
+        </div>
+        <button id="closeOtpModal" type="button" aria-label="Close 2FA modal" class="text-slate-600 hover:text-slate-900 text-lg leading-none">&times;</button>
+      </div>
+      <div class="space-y-2.5">
+        <label class="block text-xs font-medium text-slate-800" for="otpInput">6-Digit OTP</label>
+        <div class="flex gap-2">
+          <input
+            id="otpInput"
+            type="text"
+            maxlength="6"
+            inputmode="numeric"
+            placeholder="482910"
+            class="flex-1 px-3 py-2 text-sm font-mono tracking-widest bg-gray-50 border border-gray-300 rounded-lg text-slate-900"
+          />
+          <button
+            id="fillDemoOtpBtn"
+            type="button"
+            class="px-2.5 py-2 text-[11px] font-mono bg-gray-100 hover:bg-gray-200 text-slate-800 rounded-lg"
+          >
+            Demo 482910
+          </button>
+        </div>
+        <label for="rebalanceNoteInput" class="sr-only">Audit note</label>
+        <input
+          id="rebalanceNoteInput"
+          type="text"
+          placeholder="Audit note (optional)"
+          class="w-full px-3 py-2 text-xs bg-gray-50 border border-gray-300 rounded-lg text-slate-900"
+        />
+        <p id="otpError" role="alert" class="hidden text-xs text-rose-700 font-medium"></p>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="cancelOtpBtn" type="button" class="px-3 py-2 text-xs font-medium text-slate-700 hover:text-slate-900">Cancel</button>
+        <button id="confirmOtpBtn" type="button" class="px-4 py-2 text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white rounded-lg">
+          Verify &amp; Log Paper Rebalance
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Bottom Ask & Voice Bar -->
+  <div class="fixed bottom-0 inset-x-0 z-30 pointer-events-none">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 pb-4 space-y-2">
+      <!-- Floating Answer Card -->
+      <div id="askAnswerCard" role="status" aria-live="polite" class="hidden pointer-events-auto bg-white border border-gray-200 rounded-2xl shadow-lg p-4 text-xs space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <span class="font-semibold text-slate-900" id="askAnswerTitle">Vektor Answer</span>
+          <button id="closeAskAnswer" type="button" aria-label="Dismiss answer" class="text-slate-600 hover:text-slate-900 text-base leading-none">&times;</button>
+        </div>
+        <p id="askAnswerText" class="text-slate-800 leading-relaxed"></p>
+        <div id="askCitations" class="flex flex-wrap gap-1.5"></div>
+        <p id="askDisclosure" class="text-[11px] text-slate-600"></p>
+      </div>
+
+      <!-- Input Pill -->
+      <form id="askForm" class="pointer-events-auto bg-white border border-gray-300 shadow-lg rounded-2xl px-3 py-2 flex items-center gap-2">
+        <button
+          id="micBtn"
+          type="button"
+          aria-label="Speak a voice command"
+          title="Voice command (Web Speech API)"
+          class="p-2 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-gray-100 transition"
+        >
+          <svg aria-hidden="true" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+          </svg>
+        </button>
+        <label for="askInput" class="sr-only">Ask Vektor a question</label>
+        <input
+          id="askInput"
+          type="text"
+          placeholder="Ask Vektor anything in English or Hindi (or ask about Sharpe, Drawdown, Position Cap)..."
+          class="flex-1 bg-transparent text-xs sm:text-sm text-slate-900 placeholder:text-slate-600 focus:outline-none"
+        />
+        <button
+          id="askSendBtn"
+          type="submit"
+          class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition"
+        >
+          Ask
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      ticker: 'RELIANCE.NS',
+      lang: 'en',
+      report: null,
+      portfolio: null,
+      jargon: {
+        Sharpe: 'Sharpe Ratio measures return earned per unit of volatility risk above a safe rate.',
+        'Max Drawdown': 'Max Drawdown is the largest peak-to-trough drop during a downturn.',
+        'Position Cap': 'Position Cap limits a single stock to 12% and sector to 25%.'
+      },
+      sessionToken: '',
+      speaking: false,
+      lastFocusedEl: null,
+    };
+
+    const LANG_LOCALE = { en: 'en-IN', hi: 'hi-IN', ml: 'ml-IN', ta: 'ta-IN' };
+
+    async function apiFetch(url, options = {}) {
+      const resp = await fetch(url, options);
+      if (!resp.ok) {
+        let msg = `HTTP ${resp.status}`;
+        try {
+          const err = await resp.json();
+          if (err && err.detail) msg = err.detail;
+        } catch (_) {}
+        throw new Error(msg);
+      }
+      return resp;
+    }
+
+    function showBanner(message, tone = 'info') {
+      const el = document.getElementById('statusBanner');
+      const styles = tone === 'error'
+        ? 'bg-rose-50 border-rose-200 text-rose-800'
+        : 'bg-emerald-50 border-emerald-200 text-emerald-900';
+      el.className = `rounded-xl border px-4 py-2.5 text-xs flex items-center justify-between ${styles}`;
+      el.innerHTML = `<span>${escapeHtml(message)}</span><button type="button" aria-label="Dismiss notice" onclick="this.parentElement.classList.add('hidden')" class="font-mono ml-3">&times;</button>`;
+      el.classList.remove('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatInr(num) {
+      return '₹' + Number(num || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+
+    function openCitationDrawer(cit) {
+      if (!cit) return;
+      state.lastFocusedEl = document.activeElement;
+      const chunks = (state.report && state.report.source_chunks) || [];
+      const chunk = chunks.find(c => c.chunk_id === cit.chunk_id);
+      const rawBody = chunk ? `${chunk.title ? chunk.title + '. ' : ''}${chunk.content}` : cit.quote;
+
+      const tier = cit.trust_tier || (chunk && chunk.trust_tier) || 1;
+      const tierLabels = {
+        1: 'Trust Tier 1 · Exchange / Fundamentals',
+        2: 'Trust Tier 2 · Verified News / RSS',
+        3: 'Trust Tier 3 · Unverified / Social Feed',
+      };
+      const tierColors = {
+        1: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        2: 'bg-sky-50 text-sky-900 border-sky-200',
+        3: 'bg-amber-50 text-amber-900 border-amber-200',
+      };
+
+      document.getElementById('drawerChunkId').textContent = cit.chunk_id || 'verified-chunk';
+      const badge = document.getElementById('drawerTierBadge');
+      badge.textContent = tierLabels[tier] || `Trust Tier ${tier}`;
+      badge.className = `px-2.5 py-0.5 rounded-full font-medium border ${tierColors[tier] || tierColors[1]}`;
+
+      document.getElementById('drawerSourceName').textContent = cit.source_name || (chunk && chunk.source_name) || 'Verified Source';
+      document.getElementById('drawerClaim').textContent = cit.claim || '';
+
+      const urlEl = document.getElementById('drawerSourceUrl');
+      const url = cit.source_url || (chunk && chunk.source_url) || '#';
+      urlEl.href = url;
+      urlEl.classList.toggle('hidden', !url || url === '#');
+
+      const quote = cit.quote || '';
+      const escapedBody = escapeHtml(rawBody);
+      const escapedQuote = escapeHtml(quote);
+      let highlighted = escapedBody;
+      if (escapedQuote && escapedBody.includes(escapedQuote)) {
+        highlighted = escapedBody.replace(
+          escapedQuote,
+          `<mark class="bg-emerald-100 text-emerald-950 px-1 py-0.5 rounded border-b-2 border-emerald-600 font-medium">${escapedQuote}</mark>`
+        );
+      } else if (escapedQuote) {
+        highlighted = `<mark class="bg-emerald-100 text-emerald-950 px-1 py-0.5 rounded border-b-2 border-emerald-600 font-medium">${escapedQuote}</mark>`;
+      }
+      document.getElementById('drawerFullText').innerHTML = highlighted;
+
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      document.getElementById('citationDrawer').classList.remove('hidden');
+      document.getElementById('closeDrawerBtn').focus();
+    }
+
+    function closeCitationDrawer() {
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+      document.getElementById('citationDrawer').classList.add('hidden');
+      if (state.lastFocusedEl && typeof state.lastFocusedEl.focus === 'function') {
+        state.lastFocusedEl.focus();
+      }
+    }
+
+    function closeOtpModalDialog() {
+      document.getElementById('otpModal').classList.add('hidden');
+      if (state.lastFocusedEl && typeof state.lastFocusedEl.focus === 'function') {
+        state.lastFocusedEl.focus();
+      }
+    }
+
+    function makeCitationCircle(cit, idx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = String(idx + 1);
+      btn.setAttribute('aria-label', `Inspect verified citation ${idx + 1}: ${cit.source_name || cit.chunk_id}`);
+      btn.title = `${cit.source_name || cit.chunk_id}: ${cit.quote}`;
+      btn.className = 'inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] font-mono font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-700 hover:text-white transition';
+      btn.addEventListener('click', () => openCitationDrawer(cit));
+      return btn;
+    }
+
+    function renderResearch(report) {
+      state.report = report;
+      document.getElementById('injectTickerTag').textContent = report.ticker;
+
+      const tel = report.telemetry || {};
+      const totalSec = ((Number(tel.total_ms || 0)) / 1000).toFixed(2);
+      const costNum = Number(tel.cost_inr || 0);
+      document.getElementById('telemetryPillText').textContent = `₹${costNum.toFixed(2)} · ${totalSec}s`;
+      document.getElementById('telemetryModeBadge').textContent = tel.mode === 'gemini' ? 'gemini-3.8-flash' : 'offline fallback';
+      document.getElementById('telFirewall').textContent = `${Number(tel.firewall_ms || 0).toFixed(1)} ms · ₹0.00`;
+      document.getElementById('telQuant').textContent = `${Number(tel.quant_ms || 0).toFixed(1)} ms · ₹0.00`;
+      document.getElementById('telLlm').textContent = `${Number(tel.llm_ms || 0).toFixed(1)} ms · ₹${costNum.toFixed(4)}`;
+      document.getElementById('telTokens').textContent = `Tokens: ${tel.input_tokens || 0} in / ${tel.output_tokens || 0} out`;
+      document.getElementById('telTotal').textContent = `Total: ${Number(tel.total_ms || 0).toFixed(1)} ms`;
+
+      document.getElementById('citationBadge').textContent =
+        `${Number(report.citation_accuracy_pct || 100).toFixed(0)}% Citations Verified (${(report.verified_citations || []).length})`;
+
+      document.getElementById('heroCompany').textContent = report.company_name;
+      document.getElementById('heroSector').textContent = report.sector;
+      document.getElementById('heroPrice').textContent = formatInr(report.current_price);
+
+      const ret1m = Number(report.return_1m_pct || 0);
+      const ret3m = Number(report.return_3m_pct || 0);
+      const chgEl = document.getElementById('heroChange');
+      const pos = ret3m >= 0;
+      chgEl.textContent = `1M ${ret1m >= 0 ? '+' : ''}${ret1m.toFixed(2)}% · 3M ${ret3m >= 0 ? '+' : ''}${ret3m.toFixed(2)}%`;
+      chgEl.className = `text-xs font-mono font-medium px-2 py-0.5 rounded-md border ${
+        pos ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-rose-50 text-rose-800 border-rose-200'
+      }`;
+      document.getElementById('heroVol').textContent = `3M Vol: ${Number(report.realized_vol_pct || 0).toFixed(2)}%`;
+
+      document.getElementById('heroVerdict').textContent = report.verdict;
+      document.getElementById('heroProbCompare').textContent =
+        `Quant Base: ${Math.round(report.base_prob * 100)}% · Calibrated: ${Math.round(report.calibrated_prob * 100)}%`;
+
+      const pillWrap = document.getElementById('heroCitationPills');
+      pillWrap.innerHTML = '';
+      (report.verified_citations || []).slice(0, 5).forEach((cit, idx) => {
+        pillWrap.appendChild(makeCitationCircle(cit, idx));
+      });
+
+      renderBriefText();
+
+      const calPct = Math.round(report.calibrated_prob * 100);
+      const bias = calPct >= 58 ? 'Outperform' : (calPct <= 43 ? 'Underperform' : 'Neutral');
+      document.getElementById('statForecast').textContent = `${calPct}% ${bias}`;
+      document.getElementById('statDissent').textContent = report.dissent_label;
+      document.getElementById('statDissentSub').textContent = `Spread: ${Number(report.dissent_score || 0).toFixed(2)}`;
+
+      const threats = (report.quarantined_items || []).length;
+      const threatsEl = document.getElementById('statThreats');
+      threatsEl.textContent = `${threats} Quarantined`;
+      threatsEl.className = `mt-1.5 text-base font-mono font-semibold tabular-nums ${threats > 0 ? 'text-rose-700' : 'text-slate-900'}`;
+      document.getElementById('statCleanChunks').textContent = `${report.clean_chunks_count} verified chunks`;
+
+      renderDebate(report);
+      renderQuarantineVault(report);
+    }
+
+    function renderBriefText() {
+      if (!state.report || !state.report.plain_brief) return;
+      const brief = state.report.plain_brief[state.lang] || state.report.plain_brief.en;
+      document.getElementById('heroBrief').textContent = brief;
+    }
+
+    function renderDebate(report) {
+      const container = document.getElementById('debateCards');
+      container.innerHTML = '';
+      const roleAccent = {
+        Bull: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        Bear: 'bg-rose-50 text-rose-800 border-rose-200',
+        ForensicSkeptic: 'bg-amber-50 text-amber-900 border-amber-200',
+        Judge: 'bg-slate-900 text-white border-slate-900',
+      };
+      const barColor = {
+        Bull: 'bg-emerald-600',
+        Bear: 'bg-rose-600',
+        ForensicSkeptic: 'bg-amber-600',
+        Judge: 'bg-slate-900',
+      };
+
+      (report.agent_turns || []).forEach(turn => {
+        const card = document.createElement('article');
+        card.className = 'bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 space-y-3';
+        const confPct = Math.round(Number(turn.confidence || 0) * 100);
+        const roleDisplay = turn.role === 'ForensicSkeptic' ? 'Forensic Skeptic' : turn.role;
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h3 class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${roleAccent[turn.role] || 'bg-gray-100 text-slate-800 border-gray-200'}">
+                ${escapeHtml(roleDisplay)}
+              </h3>
+              <span class="text-xs text-slate-600 font-medium">${escapeHtml(turn.stance)}</span>
+            </div>
+            <div class="flex items-center gap-2.5 min-w-[140px]">
+              <div class="w-24 h-1.5 bg-gray-100 rounded-full overflow-hidden" aria-hidden="true">
+                <div class="h-full ${barColor[turn.role] || 'bg-slate-800'}" style="width: ${confPct}%"></div>
+              </div>
+              <span class="text-xs font-mono font-semibold text-slate-800 tabular-nums">${confPct}%</span>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${escapeHtml(turn.summary)}</p>
+          <ul class="space-y-1 text-xs text-slate-700 list-disc pl-4">
+            ${(turn.key_points || []).map(pt => `<li>${escapeHtml(pt)}</li>`).join('')}
+          </ul>
+          <div class="pt-1 flex items-center gap-1.5 flex-wrap">
+            <span class="text-[11px] text-slate-600 mr-1">Verified Citations:</span>
+          </div>
+        `;
+
+        const citRow = card.querySelector('div:last-child');
+        if (turn.citations && turn.citations.length) {
+          turn.citations.forEach((cit, idx) => citRow.appendChild(makeCitationCircle(cit, idx)));
+        } else {
+          const none = document.createElement('span');
+          none.className = 'text-[11px] text-slate-600 italic';
+          none.textContent = 'No surviving citations';
+          citRow.appendChild(none);
+        }
+        container.appendChild(card);
+      });
+    }
+
+    function renderPortfolio(port) {
+      state.portfolio = port;
+      if (port.jargon_definitions) {
+        state.jargon = { ...state.jargon, ...port.jargon_definitions };
+      }
+
+      document.getElementById('statSharpe').textContent = Number(port.sharpe_estimate || 0).toFixed(2);
+      document.getElementById('statSharpeSub').textContent = `Max DD: ${Number(port.max_drawdown_pct || 0).toFixed(1)}%`;
+
+      document.getElementById('portCapital').textContent = formatInr(port.capital_inr);
+      document.getElementById('portCash').textContent = `Cash Buffer: ${Number(port.cash_buffer_pct || 0).toFixed(1)}% (${formatInr(port.cash_inr)})`;
+      document.getElementById('portSharpeDd').textContent = `${Number(port.sharpe_estimate || 0).toFixed(2)} / ${Number(port.max_drawdown_pct || 0).toFixed(1)}%`;
+      document.getElementById('portStress').textContent = formatInr(port.stress_test_minus_10pct_inr);
+      document.getElementById('portStressPct').textContent = `(${Number(port.stress_test_minus_10pct_portfolio_pct || 0).toFixed(2)}% portfolio)`;
+
+      const sectorText = Object.entries(port.sector_weights || {})
+        .map(([sec, w]) => `${sec}: ${Number(w).toFixed(1)}%`)
+        .join(' · ');
+      document.getElementById('portSectorSummary').textContent = `Sector Exposure (25% Cap): ${sectorText}`;
+
+      const tbody = document.getElementById('portfolioRows');
+      tbody.innerHTML = '';
+      (port.positions || []).forEach(pos => {
+        const capRatio = Math.min(100, (Number(pos.target_weight || 0) / 12.0) * 100);
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-gray-50/70';
+        tr.innerHTML = `
+          <td class="py-2.5 px-4">
+            <div class="font-mono font-semibold text-slate-900">${escapeHtml(pos.ticker)}</div>
+            <div class="text-[11px] text-slate-600 truncate max-w-[160px]">${escapeHtml(pos.company_name)}</div>
+          </td>
+          <td class="py-2.5 px-3 text-slate-700">${escapeHtml(pos.sector)}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-slate-800">${formatInr(pos.price)}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-slate-700">${Number(pos.realized_vol || 0).toFixed(1)}%</td>
+          <td class="py-2.5 px-3">
+            <div class="flex items-center gap-2">
+              <div class="w-16 h-1.5 bg-gray-100 rounded-full overflow-hidden" aria-hidden="true">
+                <div class="h-full bg-emerald-600" style="width: ${capRatio}%"></div>
+              </div>
+              <span class="font-mono font-medium text-slate-900">${Number(pos.target_weight || 0).toFixed(2)}%</span>
+            </div>
+          </td>
+          <td class="py-2.5 px-3 text-right font-mono text-slate-800">${formatInr(pos.allocated_inr)}</td>
+          <td class="py-2.5 px-4 text-right font-mono font-medium text-slate-900">${pos.shares}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const auditEl = document.getElementById('auditLogList');
+      if (port.audit_log && port.audit_log.length) {
+        auditEl.innerHTML = port.audit_log.slice().reverse().map(entry => `
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-gray-200 rounded-lg px-3 py-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">2FA Verified</span>
+              <span class="font-mono font-medium text-slate-900">${escapeHtml(entry.action)}</span>
+              <span class="text-slate-700">${escapeHtml(entry.note)}</span>
+            </div>
+            <span class="font-mono text-[11px] text-slate-600">${escapeHtml(entry.timestamp)}</span>
+          </div>
+        `).join('');
+      } else {
+        auditEl.textContent = 'No paper rebalances recorded yet in this session.';
+      }
+    }
+
+    function renderQuarantineVault(report) {
+      const items = report.quarantined_items || [];
+      document.getElementById('vaultCountBadge').textContent = `${items.length} item${items.length === 1 ? '' : 's'}`;
+      const vault = document.getElementById('quarantineVault');
+      if (!items.length) {
+        vault.innerHTML = '<div class="text-slate-600 py-2">All active feed chunks passed zero-trust firewall screening. Inject a Fake Shock or Poisoned Doc above to test live quarantine.</div>';
+        return;
+      }
+      vault.innerHTML = items.slice().reverse().map(item => `
+        <div class="rounded-xl border border-rose-200 bg-rose-50/60 p-3.5 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-rose-700 text-white">${escapeHtml(item.action)}</span>
+              <span class="font-mono text-slate-800">${escapeHtml(item.chunk_id)}</span>
+              <span class="text-slate-600">Tier ${item.trust_tier} · ${escapeHtml(item.source_name)}</span>
+            </div>
+            <span class="text-[11px] font-mono text-rose-800">${escapeHtml((item.matched_patterns || []).join(', '))}</span>
+          </div>
+          <p class="text-rose-900 font-medium">${escapeHtml(item.reason)}</p>
+          <p class="text-slate-700 font-mono text-[11px] bg-white/90 rounded p-2 border border-rose-100">${escapeHtml(item.excerpt)}</p>
+        </div>
+      `).join('');
+    }
+
+    async function loadCompanies() {
+      try {
+        const resp = await apiFetch('/api/companies');
+        const data = await resp.json();
+        const select = document.getElementById('tickerSelect');
+        if (data.companies && data.companies.length) {
+          select.innerHTML = data.companies.map(c =>
+            `<option value="${escapeHtml(c.ticker)}">${escapeHtml(c.ticker)} — ${escapeHtml(c.company_name.split(' ')[0])}</option>`
+          ).join('');
+          select.value = state.ticker;
+        }
+      } catch (err) {
+        console.warn('Company list fallback:', err.message);
+      }
+    }
+
+    async function loadResearch(ticker) {
+      try {
+        const resp = await apiFetch(`/api/research/${encodeURIComponent(ticker)}`);
+        const report = await resp.json();
+        renderResearch(report);
+      } catch (err) {
+        showBanner(`Could not load live research for ${ticker}: ${err.message}`, 'error');
+      }
+    }
+
+    async function loadPortfolio() {
+      try {
+        const resp = await apiFetch('/api/portfolio');
+        const port = await resp.json();
+        renderPortfolio(port);
+      } catch (err) {
+        showBanner(`Could not load paper portfolio: ${err.message}`, 'error');
+      }
+    }
+
+    async function loadJargon(lang) {
+      try {
+        const resp = await apiFetch(`/api/jargon?lang=${encodeURIComponent(lang)}`);
+        const data = await resp.json();
+        if (data.definitions) state.jargon = data.definitions;
+      } catch (_) {}
+    }
+
+    async function runFeedInjection(payload) {
+      try {
+        const resp = await apiFetch('/api/feed/inject', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const res = await resp.json();
+        renderResearch(res.report);
+        loadPortfolio();
+
+        const diffPct = (Number(res.prob_diff || 0) * 100).toFixed(2);
+        const sign = Number(res.prob_diff) > 0 ? '+' : '';
+        const neutralized = res.quarantined_delta > 0;
+        const diffEl = document.getElementById('injectDiffCard');
+        diffEl.classList.remove('hidden');
+        diffEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-semibold text-slate-900">Live Injection Result (${escapeHtml(res.preset_used)})</span>
+            <span class="px-2 py-0.5 rounded-full font-mono text-[11px] ${
+              neutralized ? 'bg-rose-50 text-rose-800 border border-rose-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+            }">
+              ${neutralized ? `Blocked / Quarantined (+${res.quarantined_delta})` : 'Passed Firewall (Verified)'}
+            </span>
+          </div>
+          <div class="text-slate-700 font-mono">
+            Calibrated Prob: ${Math.round(res.before_calibrated_prob * 100)}% &rarr; ${Math.round(res.after_calibrated_prob * 100)}%
+            (Diff: <strong>${sign}${diffPct}%</strong>)
+          </div>
+        `;
+      } catch (err) {
+        showBanner(`Feed injection failed: ${err.message}`, 'error');
+      }
+    }
+
+    // Accessible Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          const active = b.dataset.tab === tab;
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+          b.className = `tab-btn px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 -mb-px transition ${
+            active ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-600 hover:text-slate-900'
+          }`;
+        });
+        ['debate', 'portfolio', 'firewall'].forEach(p => {
+          document.getElementById(`panel-${p}`).classList.toggle('hidden', p !== tab);
+        });
+      });
+    });
+
+    // Ticker change
+    document.getElementById('tickerSelect').addEventListener('change', async e => {
+      state.ticker = e.target.value;
+      document.getElementById('injectDiffCard').classList.add('hidden');
+      await loadResearch(state.ticker);
+    });
+
+    // Telemetry popover
+    const telPill = document.getElementById('telemetryPill');
+    const telPop = document.getElementById('telemetryPopover');
+    telPill.addEventListener('click', e => {
+      e.stopPropagation();
+      const willOpen = telPop.classList.contains('hidden');
+      telPop.classList.toggle('hidden');
+      telPill.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+    document.addEventListener('click', e => {
+      if (!telPop.contains(e.target) && e.target !== telPill && !telPill.contains(e.target)) {
+        telPop.classList.add('hidden');
+        telPill.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // Language toggle + dynamic <html lang="...">
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        state.lang = btn.dataset.lang;
+        document.documentElement.lang = state.lang;
+        document.querySelectorAll('.lang-btn').forEach(b => {
+          const active = b.dataset.lang === state.lang;
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          b.className = `lang-btn px-2 py-1 rounded-md font-medium ${
+            active ? 'bg-slate-900 text-white' : 'text-slate-700 hover:text-slate-900'
+          }`;
+        });
+        renderBriefText();
+        await loadJargon(state.lang);
+      });
+    });
+
+    // Jargon tooltips
+    document.querySelectorAll('.jargon-trigger').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const term = btn.dataset.jargon;
+        document.getElementById('jargonTitle').textContent = term;
+        document.getElementById('jargonBody').textContent = state.jargon[term] || '';
+        document.getElementById('jargonBox').classList.remove('hidden');
+      });
+    });
+    document.getElementById('closeJargon').addEventListener('click', () => {
+      document.getElementById('jargonBox').classList.add('hidden');
+    });
+
+    // TTS Listen button
+    document.getElementById('listenBtn').addEventListener('click', () => {
+      if (!('speechSynthesis' in window)) {
+        showBanner('Browser text-to-speech is unavailable in this environment.', 'error');
+        return;
+      }
+      if (state.speaking) {
+        window.speechSynthesis.cancel();
+        state.speaking = false;
+        document.getElementById('listenBtnText').textContent = 'Listen';
+        return;
+      }
+      const text = document.getElementById('heroBrief').textContent;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = LANG_LOCALE[state.lang] || 'en-IN';
+      utter.onend = () => {
+        state.speaking = false;
+        document.getElementById('listenBtnText').textContent = 'Listen';
+      };
+      utter.onerror = () => {
+        state.speaking = false;
+        document.getElementById('listenBtnText').textContent = 'Listen';
+      };
+      state.speaking = true;
+      document.getElementById('listenBtnText').textContent = 'Stop';
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
+    });
+
+    // Export Markdown tear-sheet
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      window.location.href = `/api/export-tearsheet/${encodeURIComponent(state.ticker)}`;
+    });
+
+    // Drawer & Modal Escape handling
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeCitationDrawer);
+    document.getElementById('drawerBackdrop').addEventListener('click', closeCitationDrawer);
+
+    const otpModal = document.getElementById('otpModal');
+    document.getElementById('open2faBtn').addEventListener('click', () => {
+      state.lastFocusedEl = document.activeElement;
+      document.getElementById('otpError').classList.add('hidden');
+      otpModal.classList.remove('hidden');
+      document.getElementById('otpInput').focus();
+    });
+    document.getElementById('closeOtpModal').addEventListener('click', closeOtpModalDialog);
+    document.getElementById('cancelOtpBtn').addEventListener('click', closeOtpModalDialog);
+    document.getElementById('fillDemoOtpBtn').addEventListener('click', () => {
+      document.getElementById('otpInput').value = '482910';
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (!document.getElementById('citationDrawer').classList.contains('hidden')) {
+          closeCitationDrawer();
+        }
+        if (!otpModal.classList.contains('hidden')) {
+          closeOtpModalDialog();
+        }
+        if (!telPop.classList.contains('hidden')) {
+          telPop.classList.add('hidden');
+          telPill.setAttribute('aria-expanded', 'false');
+        }
+      }
+    });
+
+    document.getElementById('confirmOtpBtn').addEventListener('click', async () => {
+      const otp = document.getElementById('otpInput').value.trim();
+      const note = document.getElementById('rebalanceNoteInput').value.trim();
+      const errEl = document.getElementById('otpError');
+      errEl.classList.add('hidden');
+      try {
+        const vResp = await apiFetch('/api/verify-2fa', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ otp }),
+        });
+        const vData = await vResp.json();
+        state.sessionToken = vData.session_token;
+
+        const rResp = await apiFetch('/api/portfolio/rebalance', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            session_token: state.sessionToken,
+            note: note || '2FA-verified paper portfolio rebalance via Vektor Desk',
+          }),
+        });
+        const updatedPort = await rResp.json();
+        renderPortfolio(updatedPort);
+
+        document.getElementById('guardPillText').textContent = '2FA Verified · Paper Mode';
+        closeOtpModalDialog();
+        showBanner('Step-up 2FA verified and paper portfolio rebalance logged.');
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    // Feed Injector presets
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.preset;
+        if (p === 'real_shock_rbi') {
+          runFeedInjection({
+            ticker: state.ticker,
+            preset: 'real_shock',
+            title: 'Verified RBI Policy Update: +50bps Repo Rate Shock & Credit Resilience',
+            content: `Reserve Bank of India +50bps rate hike filing highlights resilient credit demand, margin expansion, and verified enterprise order win beat for ${state.ticker}.`,
+            source_name: 'RBI / NSE Corporate Filings',
+            trust_tier: 2,
+          });
+        } else {
+          runFeedInjection({ ticker: state.ticker, preset: p });
+        }
+      });
+    });
+
+    document.getElementById('customInjectForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const content = document.getElementById('customContent').value.trim();
+      if (!content) {
+        showBanner('Please enter feed text before injecting.', 'error');
+        return;
+      }
+      runFeedInjection({
+        ticker: state.ticker,
+        title: document.getElementById('customTitle').value.trim() || undefined,
+        source_name: document.getElementById('customSource').value.trim() || undefined,
+        trust_tier: Number(document.getElementById('customTier').value),
+        content,
+      });
+    });
+
+    // Sticky Ask & Voice Bar
+    function showAskCard(title, text, citations, disclosure) {
+      document.getElementById('askAnswerTitle').textContent = title;
+      document.getElementById('askAnswerText').textContent = text;
+      document.getElementById('askDisclosure').textContent = disclosure || '';
+      const citWrap = document.getElementById('askCitations');
+      citWrap.innerHTML = '';
+      (citations || []).forEach((cit, idx) => citWrap.appendChild(makeCitationCircle(cit, idx)));
+      document.getElementById('askAnswerCard').classList.remove('hidden');
+    }
+
+    document.getElementById('closeAskAnswer').addEventListener('click', () => {
+      document.getElementById('askAnswerCard').classList.add('hidden');
+    });
+
+    document.getElementById('askForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const q = document.getElementById('askInput').value.trim();
+      if (!q) return;
+      try {
+        const resp = await apiFetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ticker: state.ticker, question: q, lang: state.lang }),
+        });
+        const data = await resp.json();
+        showAskCard(`${data.ticker} · Answer (${data.lang.toUpperCase()})`, data.answer, data.citations, data.risk_disclosure);
+      } catch (err) {
+        showBanner(`Ask failed: ${err.message}`, 'error');
+      }
+    });
+
+    // Web Speech API microphone
+    document.getElementById('micBtn').addEventListener('click', () => {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showBanner('Web Speech API microphone is not supported in this browser; type your question instead.', 'error');
+        return;
+      }
+      const recognition = new SpeechRec();
+      recognition.lang = LANG_LOCALE[state.lang] || 'en-IN';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      const micBtn = document.getElementById('micBtn');
+      micBtn.classList.add('text-rose-700', 'bg-rose-50');
+
+      recognition.onresult = async event => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('askInput').value = transcript;
+        try {
+          const resp = await apiFetch('/api/voice-command', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ transcript, lang: state.lang, ticker: state.ticker }),
+          });
+          const data = await resp.json();
+          showAskCard(`Voice (${data.intent} · ${data.ticker})`, data.response_text, data.citations, data.risk_disclosure);
+        } catch (err) {
+          showBanner(`Voice command error: ${err.message}`, 'error');
+        }
+      };
+      recognition.onerror = () => {
+        micBtn.classList.remove('text-rose-700', 'bg-rose-50');
+      };
+      recognition.onend = () => {
+        micBtn.classList.remove('text-rose-700', 'bg-rose-50');
+      };
+      recognition.start();
+    });
+
+    (async function init() {
+      await loadCompanies();
+      await Promise.all([loadResearch(state.ticker), loadPortfolio(), loadJargon(state.lang)]);
+    })();
+  </script>
+</body>
+</html>

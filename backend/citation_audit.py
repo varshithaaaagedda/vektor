@@ -7,10 +7,13 @@ hallucinated claims are dropped before the ResearchReport is finalized.
 
 from __future__ import annotations
 
+import logging
 import re
 from typing import Dict, List, Tuple
 
 from backend.schemas import AgentTurn, Citation, DocumentChunk
+
+logger = logging.getLogger(__name__)
 
 _WHITESPACE_RE = re.compile(r"\s+")
 
@@ -54,6 +57,7 @@ def audit_citations(
             chunk = chunk_map.get(cit.chunk_id)
             if chunk is None or not is_verbatim_quote(cit.quote, chunk):
                 dropped_claims += 1
+                logger.warning("Dropped unsourced/non-verbatim claim referencing chunk_id=%s", cit.chunk_id)
                 continue
 
             verified_claims += 1

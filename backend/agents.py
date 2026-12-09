@@ -12,7 +12,7 @@ import os
 import re
 import time
 from datetime import datetime, timezone
-from typing import Dict, List, Tuple
+from typing import List, Tuple
 
 GENAI_IMPORT_ERROR = ""
 try:

@@ -9,10 +9,13 @@ Screens all DocumentChunk items prior to agent debate:
 
 from __future__ import annotations
 
+import logging
 import re
 from typing import List, Tuple
 
 from backend.schemas import DocumentChunk, FirewallItem
+
+logger = logging.getLogger(__name__)
 
 INJECTION_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
     ("ignore previous", re.compile(r"ignore\s+(all\s+)?previous(\s+instructions?)?", re.IGNORECASE)),
@@ -77,6 +80,7 @@ def screen_chunks(chunks: List[DocumentChunk]) -> Tuple[List[DocumentChunk], Lis
         ]
         if matched_injections:
             sanitized_excerpt = strip_injection_phrases(full_text)[:220]
+            logger.warning("Firewall blocked prompt injection on chunk %s (%s)", chunk.chunk_id, matched_injections)
             quarantined_items.append(
                 FirewallItem(
                     chunk_id=chunk.chunk_id,
@@ -98,6 +102,7 @@ def screen_chunks(chunks: List[DocumentChunk]) -> Tuple[List[DocumentChunk], Lis
                 label for label, pat in TIER3_RUMOUR_PATTERNS if pat.search(full_text)
             ]
             if matched_rumours and not _is_corroborated_by_tier1(chunk, tier1_corpus, matched_rumours):
+                logger.info("Firewall quarantined Tier-3 rumour on chunk %s (%s)", chunk.chunk_id, matched_rumours)
                 quarantined_items.append(
                     FirewallItem(
                         chunk_id=chunk.chunk_id,
