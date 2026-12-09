@@ -1,0 +1,88 @@
+{
+  "capital_inr": 1000000.0,
+  "cash_buffer_pct": 44.89,
+  "cash_inr": 448900.0,
+  "invested_pct": 55.11,
+  "positions": [
+    {
+      "ticker": "RELIANCE.NS",
+      "company_name": "Reliance Industries Limited",
+      "sector": "Energy",
+      "price": 1324.9,
+      "realized_vol": 31.29,
+      "calibrated_prob": 0.4622,
+      "target_weight": 8.13,
+      "allocated_inr": 81300.0,
+      "shares": 61,
+      "rationale": "Vol-targeted weight (8.13%) within 12% stock / 25% sector caps; Low Dissent, Neutral / Hold Watch."
+    },
+    {
+      "ticker": "TCS.NS",
+      "company_name": "Tata Consultancy Services Limited",
+      "sector": "Technology",
+      "price": 2693.0,
+      "realized_vol": 33.31,
+      "calibrated_prob": 0.5609,
+      "target_weight": 11.2,
+      "allocated_inr": 112000.0,
+      "shares": 41,
+      "rationale": "Vol-targeted weight (11.2%) within 12% stock / 25% sector caps; High Dissent, Neutral / Hold Watch."
+    },
+    {
+      "ticker": "HDFCBANK.NS",
+      "company_name": "HDFC Bank Limited",
+      "sector": "Financial Services",
+      "price": 866.5,
+      "realized_vol": 25.28,
+      "calibrated_prob": 0.5688,
+      "target_weight": 12.0,
+      "allocated_inr": 120000.0,
+      "shares": 138,
+      "rationale": "Vol-targeted weight (12.0%) within 12% stock / 25% sector caps; High Dissent, Neutral / Hold Watch."
+    },
+    {
+      "ticker": "INFY.NS",
+      "company_name": "Infosys Limited",
+      "sector": "Technology",
+      "price": 1252.8,
+      "realized_vol": 33.1,
+      "calibrated_prob": 0.5752,
+      "target_weight": 11.78,
+      "allocated_inr": 117800.0,
+      "shares": 94,
+      "rationale": "Vol-targeted weight (11.78%) within 12% stock / 25% sector caps; Moderate Dissent, Neutral / Hold Watch."
+    },
+    {
+      "ticker": "ICICIBANK.NS",
+      "company_name": "ICICI Bank Limited",
+      "sector": "Financial Services",
+      "price": 1665.3,
+      "realized_vol": 27.61,
+      "calibrated_prob": 0.5702,
+      "target_weight": 12.0,
+      "allocated_inr": 120000.0,
+      "shares": 72,
+      "rationale": "Vol-targeted weight (12.0%) within 12% stock / 25% sector caps; Moderate Dissent, Neutral / Hold Watch."
+    }
+  ],
+  "sector_weights": {
+    "Energy": 8.13,
+    "Technology": 22.98,
+    "Financial Services": 24.0
+  },
+  "max_single_stock_cap_pct": 12.0,
+  "max_sector_cap_pct": 25.0,
+  "min_cash_buffer_pct": 15.0,
+  "sharpe_estimate": 0.06,
+  "max_drawdown_pct": 18.94,
+  "stress_test_minus_10pct_inr": -55110.0,
+  "stress_test_minus_10pct_portfolio_pct": -5.51,
+  "paper_only_notice": "Educational Paper Portfolio Simulation Only — no live brokerage execution, no guaranteed returns, and not SEBI-registered investment advice.",
+  "jargon_definitions": {
+    "Sharpe": "Sharpe Ratio measures how much return a portfolio earns per unit of volatility risk above a safe T-bill rate. Higher means smoother risk-adjusted growth.",
+    "Max Drawdown": "Max Drawdown is the largest peak-to-trough drop a portfolio could experience during a downturn before recovering.",
+    "Position Cap": "Position Cap limits how much money goes into a single stock (12% max) or sector (25% max) so one bad headline cannot sink your portfolio."
+  },
+  "audit_log": [],
+  "generated_at": "2026-12-09T14:51:26.998057+00:00"
+}
