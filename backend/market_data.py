@@ -11,6 +11,7 @@ from __future__ import annotations
 import html
 import logging
 import math
+import os
 import re
 import time
 from dataclasses import dataclass, field
@@ -21,6 +22,14 @@ from urllib.parse import quote_plus
 import feedparser
 import httpx
 import yfinance as yf
+
+if os.name != "nt":
+    try:
+        yf_cache_dir = os.path.join(os.environ.get("YF_CACHE_DIR", "/tmp"), "py-yfinance")
+        os.makedirs(yf_cache_dir, exist_ok=True)
+        yf.set_tz_cache_location(yf_cache_dir)
+    except Exception:
+        pass
 
 from backend.schemas import DocumentChunk
 

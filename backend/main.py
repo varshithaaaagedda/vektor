@@ -1,11 +1,15 @@
 """FastAPI backend for Vektor — Zero-Trust AI Equity Research Desk."""
 
-from __future__ import annotations
+import os
+
+os.environ.setdefault("HOME", "/tmp")
+os.environ.setdefault("XDG_CACHE_HOME", "/tmp")
+os.environ.setdefault("YF_CACHE_DIR", "/tmp")
 
 import re
 import secrets
 import uuid
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -80,7 +84,7 @@ def _get_or_build_report(ticker: str, refresh: bool = False) -> ResearchReport:
     return report
 
 
-def _build_injected_chunk(norm_ticker: str, req: FeedInjectRequest) -> tuple[DocumentChunk, str]:
+def _build_injected_chunk(norm_ticker: str, req: FeedInjectRequest) -> Tuple[DocumentChunk, str]:
     slug = norm_ticker.replace(".NS", "").lower()
     uid = uuid.uuid4().hex[:8]
     preset = (req.preset or "").strip().lower()
