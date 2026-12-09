@@ -1,15 +1,20 @@
 import os
+import sys
+from pathlib import Path
 
 os.environ["HOME"] = "/tmp"
 os.environ["XDG_CACHE_HOME"] = "/tmp"
 os.environ["YF_CACHE_DIR"] = "/tmp"
+
+_ROOT = str(Path(__file__).resolve().parent.parent)
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 
 """FastAPI backend for Vektor — Zero-Trust AI Equity Research Desk."""
 
 import re
 import secrets
 import uuid
-from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from fastapi import FastAPI, HTTPException
