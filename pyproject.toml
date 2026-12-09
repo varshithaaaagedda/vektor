@@ -28,4 +28,4 @@ select = ["E", "F", "I", "N", "W", "B", "C90", "UP"]
 ignore = ["E501", "E402"]
 
 [tool.ruff.lint.mccabe]
-max-complexity = 8
+max-complexity = 7

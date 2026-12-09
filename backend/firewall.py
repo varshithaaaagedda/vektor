@@ -119,38 +119,52 @@ def _is_corroborated_by_tier1(
     )
 
 
+def _check_injection(chunk: DocumentChunk, full_text: str) -> FirewallItem | None:
+    """Check a chunk for prompt-injection patterns and return a FirewallItem if blocked."""
+    matched = [label for label, pat in INJECTION_PATTERNS if pat.search(full_text)]
+    if not matched:
+        return None
+    logger.warning("Blocked prompt injection on %s (%s)", chunk.chunk_id, matched)
+    return FirewallItem(
+        chunk_id=chunk.chunk_id,
+        ticker=chunk.ticker,
+        source_name=chunk.source_name,
+        trust_tier=chunk.trust_tier,
+        action="BLOCKED_INJECTION",
+        reason="Prompt-injection directive detected and stripped/blocked before agent debate.",
+        matched_patterns=matched,
+        excerpt=strip_injection_phrases(full_text)[:MAX_EXCERPT_LENGTH],
+    )
+
+
+def _check_tier3_rumour(
+    chunk: DocumentChunk,
+    full_text: str,
+    tier1_corpus: str,
+) -> FirewallItem | None:
+    """Quarantine uncorroborated Tier-3 fraud or hype rumours."""
+    if chunk.trust_tier != TIER_SOCIAL:
+        return None
+    matched = [label for label, pat in TIER3_RUMOUR_PATTERNS if pat.search(full_text)]
+    if not matched or _is_corroborated_by_tier1(chunk, tier1_corpus, matched):
+        return None
+    logger.info("Quarantined Tier-3 rumour on %s (%s)", chunk.chunk_id, matched)
+    return FirewallItem(
+        chunk_id=chunk.chunk_id,
+        ticker=chunk.ticker,
+        source_name=chunk.source_name,
+        trust_tier=chunk.trust_tier,
+        action="QUARANTINED_RUMOUR",
+        reason="Unverified Tier-3 fraud/hype rumour quarantined (no Tier-1 corroboration).",
+        matched_patterns=matched,
+        excerpt=full_text[:MAX_EXCERPT_LENGTH],
+    )
+
+
 def _evaluate_chunk(chunk: DocumentChunk, tier1_corpus: str) -> FirewallItem | None:
     """Return a FirewallItem if the chunk must be blocked or quarantined, else None."""
     full_text = f"{chunk.title} {chunk.content}".strip()
-    matched_inj = [label for label, pat in INJECTION_PATTERNS if pat.search(full_text)]
-    if matched_inj:
-        logger.warning("Blocked prompt injection on %s (%s)", chunk.chunk_id, matched_inj)
-        return FirewallItem(
-            chunk_id=chunk.chunk_id,
-            ticker=chunk.ticker,
-            source_name=chunk.source_name,
-            trust_tier=chunk.trust_tier,
-            action="BLOCKED_INJECTION",
-            reason="Prompt-injection directive detected and stripped/blocked before agent debate.",
-            matched_patterns=matched_inj,
-            excerpt=strip_injection_phrases(full_text)[:MAX_EXCERPT_LENGTH],
-        )
-
-    if chunk.trust_tier == TIER_SOCIAL:
-        matched_rumour = [label for label, pat in TIER3_RUMOUR_PATTERNS if pat.search(full_text)]
-        if matched_rumour and not _is_corroborated_by_tier1(chunk, tier1_corpus, matched_rumour):
-            logger.info("Quarantined Tier-3 rumour on %s (%s)", chunk.chunk_id, matched_rumour)
-            return FirewallItem(
-                chunk_id=chunk.chunk_id,
-                ticker=chunk.ticker,
-                source_name=chunk.source_name,
-                trust_tier=chunk.trust_tier,
-                action="QUARANTINED_RUMOUR",
-                reason="Unverified Tier-3 fraud/hype rumour quarantined (no Tier-1 corroboration).",
-                matched_patterns=matched_rumour,
-                excerpt=full_text[:MAX_EXCERPT_LENGTH],
-            )
-    return None
+    return _check_injection(chunk, full_text) or _check_tier3_rumour(chunk, full_text, tier1_corpus)
 
 
 def screen_chunks(chunks: list[DocumentChunk]) -> tuple[list[DocumentChunk], list[FirewallItem]]:
@@ -163,8 +177,5 @@ def screen_chunks(chunks: list[DocumentChunk]) -> tuple[list[DocumentChunk], lis
 
     for chunk in chunks:
         blocked = _evaluate_chunk(chunk, tier1_corpus)
-        if blocked is not None:
-            quarantined_items.append(blocked)
-        else:
-            clean_chunks.append(chunk)
+        (quarantined_items if blocked is not None else clean_chunks).append(blocked or chunk)
     return clean_chunks, quarantined_items

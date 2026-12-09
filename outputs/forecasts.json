@@ -18,23 +18,23 @@
         "role": "Bull",
         "stance": "Bullish",
         "confidence": 0.586,
-        "summary": "Constructive trend in RELIANCE.NS supported by 3M momentum (+3.59%) and operating fundamentals.",
+        "summary": "Constructive trend in RELIANCE.NS supported by 3M momentum (+3.59%) and fundamentals.",
         "key_points": [
-          "1M/3M price momentum sits at +0.37% / +3.59%.",
-          "Valuation multiple stands at 22.03x trailing P/E."
+          "1M/3M momentum: +0.37% / +3.59%.",
+          "Trailing P/E: 22.03x."
         ],
         "citations": [
           {
-            "claim": "RELIANCE.NS exhibits +3.59% 3-month return.",
+            "claim": "RELIANCE.NS 3M return is +3.59%.",
             "chunk_id": "reliance-mkt-1",
-            "quote": "Reliance Industries Limited (RELIANCE.NS) last traded at INR 1324.90 in the Energy sector",
+            "quote": "Reliance Industries Limited (RELIANCE.NS) traded at INR 1324.90 in the Energy sector",
             "source_name": "Yahoo Finance NSE Market Data",
             "source_url": "https://finance.yahoo.com/quote/RELIANCE.NS",
             "trust_tier": 1,
             "verified": true
           },
           {
-            "claim": "Reliance Industries Limited fundamental profile anchors thesis.",
+            "claim": "Reliance Industries Limited catalyst anchors thesis.",
             "chunk_id": "reliance-yfnews-3",
             "quote": "Reliance Industries (NSEI:RELIANCE) Stock Sees Modest Fair Value Cut As Growth Assumptions Ease",
             "source_name": "Simply Wall St.",
@@ -48,23 +48,23 @@
         "role": "Bear",
         "stance": "Bearish",
         "confidence": 0.6699,
-        "summary": "Risk desk highlights 31.29% annualized realized volatility and valuation sensitivity at 22.03x P/E.",
+        "summary": "Risk desk highlights 31.29% volatility and valuation sensitivity at 22.03x P/E.",
         "key_points": [
-          "Realized volatility is 31.29%, creating drawdown risk.",
-          "Margin or macro headwinds could compress multiples if growth moderates."
+          "Realized volatility is 31.29%.",
+          "Macro/margin headwinds could compress multiples."
         ],
         "citations": [
           {
             "claim": "Annualized volatility is 31.29%.",
             "chunk_id": "reliance-mkt-1",
-            "quote": "Reliance Industries Limited (RELIANCE.NS) last traded at INR 1324.90 in the Energy sector",
+            "quote": "Reliance Industries Limited (RELIANCE.NS) traded at INR 1324.90 in the Energy sector",
             "source_name": "Yahoo Finance NSE Market Data",
             "source_url": "https://finance.yahoo.com/quote/RELIANCE.NS",
             "trust_tier": 1,
             "verified": true
           },
           {
-            "claim": "Trailing P/E valuation stands at 22.03x.",
+            "claim": "Trailing P/E stands at 22.03x.",
             "chunk_id": "reliance-fund-1",
             "quote": "Reliance Industries Limited (RELIANCE.NS) trades at a trailing P/E of 22.03x with a market capitalization of INR 1,792,917 crore",
             "source_name": "Yahoo Finance Fundamentals",
@@ -78,14 +78,14 @@
         "role": "ForensicSkeptic",
         "stance": "Skeptical",
         "confidence": 0.56,
-        "summary": "Forensic audit accepts only 8 firewall-verified chunks and requires Tier-1/Tier-2 corroboration before adjusting conviction.",
+        "summary": "Forensic audit accepts 8 firewall-verified chunks and requires Tier-1/Tier-2 corroboration.",
         "key_points": [
-          "Tier-3 uncorroborated rumours and injection directives are excluded from evidence.",
-          "Every claim is cross-checked for exact verbatim provenance."
+          "Tier-3 uncorroborated rumours and injections excluded.",
+          "Every claim cross-checked verbatim."
         ],
         "citations": [
           {
-            "claim": "Fundamentals verified directly from Tier-1 key statistics.",
+            "claim": "Fundamentals verified from Tier-1 statistics.",
             "chunk_id": "reliance-fund-1",
             "quote": "Reliance Industries Limited (RELIANCE.NS) trades at a trailing P/E of 22.03x with a market capitalization of INR 1,792,917 crore",
             "source_name": "Yahoo Finance Fundamentals",
@@ -99,23 +99,23 @@
         "role": "Judge",
         "stance": "Neutral / Hold Watch",
         "confidence": 0.4622,
-        "summary": "Synthesizing quant base (0.50) with Bull (0.59) vs Bear (0.67) yields Low Dissent (spread 0.08) and calibrated probability 0.46.",
+        "summary": "Quant base (0.50) with Bull (0.59) vs Bear (0.67) yields Low Dissent (0.46).",
         "key_points": [
-          "Base quant probability: 0.5019; Calibrated probability: 0.4622.",
-          "Dissent regime: Low Dissent (0.08)."
+          "Quant base: 0.5019; Calibrated: 0.4622.",
+          "Dissent: Low Dissent (0.08)."
         ],
         "citations": [
           {
-            "claim": "Latest price and return anchor Judge calibration.",
+            "claim": "Latest price anchors Judge calibration.",
             "chunk_id": "reliance-mkt-1",
-            "quote": "Reliance Industries Limited (RELIANCE.NS) last traded at INR 1324.90 in the Energy sector",
+            "quote": "Reliance Industries Limited (RELIANCE.NS) traded at INR 1324.90 in the Energy sector",
             "source_name": "Yahoo Finance NSE Market Data",
             "source_url": "https://finance.yahoo.com/quote/RELIANCE.NS",
             "trust_tier": 1,
             "verified": true
           },
           {
-            "claim": "Primary verified news/catalyst factored into consensus.",
+            "claim": "Verified news factored into consensus.",
             "chunk_id": "reliance-yfnews-1",
             "quote": "Accenture and India’s Jio to set up $480m enterprise autonomy venture",
             "source_name": "Investment Monitor",
@@ -128,16 +128,16 @@
     ],
     "verified_citations": [
       {
-        "claim": "RELIANCE.NS exhibits +3.59% 3-month return.",
+        "claim": "RELIANCE.NS 3M return is +3.59%.",
         "chunk_id": "reliance-mkt-1",
-        "quote": "Reliance Industries Limited (RELIANCE.NS) last traded at INR 1324.90 in the Energy sector",
+        "quote": "Reliance Industries Limited (RELIANCE.NS) traded at INR 1324.90 in the Energy sector",
         "source_name": "Yahoo Finance NSE Market Data",
         "source_url": "https://finance.yahoo.com/quote/RELIANCE.NS",
         "trust_tier": 1,
         "verified": true
       },
       {
-        "claim": "Reliance Industries Limited fundamental profile anchors thesis.",
+        "claim": "Reliance Industries Limited catalyst anchors thesis.",
         "chunk_id": "reliance-yfnews-3",
         "quote": "Reliance Industries (NSEI:RELIANCE) Stock Sees Modest Fair Value Cut As Growth Assumptions Ease",
         "source_name": "Simply Wall St.",
@@ -146,7 +146,7 @@
         "verified": true
       },
       {
-        "claim": "Trailing P/E valuation stands at 22.03x.",
+        "claim": "Trailing P/E stands at 22.03x.",
         "chunk_id": "reliance-fund-1",
         "quote": "Reliance Industries Limited (RELIANCE.NS) trades at a trailing P/E of 22.03x with a market capitalization of INR 1,792,917 crore",
         "source_name": "Yahoo Finance Fundamentals",
@@ -155,7 +155,7 @@
         "verified": true
       },
       {
-        "claim": "Primary verified news/catalyst factored into consensus.",
+        "claim": "Verified news factored into consensus.",
         "chunk_id": "reliance-yfnews-1",
         "quote": "Accenture and India’s Jio to set up $480m enterprise autonomy venture",
         "source_name": "Investment Monitor",
@@ -175,9 +175,9 @@
         "source_name": "Yahoo Finance NSE Market Data",
         "source_url": "https://finance.yahoo.com/quote/RELIANCE.NS",
         "trust_tier": 1,
-        "title": "RELIANCE.NS Live NSE 3M Price & Volatility",
-        "content": "Reliance Industries Limited (RELIANCE.NS) last traded at INR 1324.90 in the Energy sector. 1-month return is +0.37%, 3-month return is +3.59%, and annualized 3-month realized volatility is 31.29%. 52-week range is INR 1152.20 to INR 1611.80.",
-        "published_at": "2026-12-09T16:21:18.474128+00:00",
+        "title": "RELIANCE.NS 3M Price & Volatility Summary",
+        "content": "Reliance Industries Limited (RELIANCE.NS) traded at INR 1324.90 in the Energy sector. 1-month return is +0.37%, 3-month return is +3.59%, and annualized 3-month realized volatility is 31.29%. 52-week range is INR 1152.20 to INR 1611.80.",
+        "published_at": "2026-12-09T16:54:08.900760+00:00",
         "corroborated": false
       },
       {
@@ -186,9 +186,9 @@
         "source_name": "Yahoo Finance Fundamentals",
         "source_url": "https://finance.yahoo.com/quote/RELIANCE.NS/key-statistics",
         "trust_tier": 1,
-        "title": "RELIANCE.NS Key Valuation & Financial Ratios",
+        "title": "RELIANCE.NS Valuation & Fundamentals",
         "content": "Reliance Industries Limited (RELIANCE.NS) trades at a trailing P/E of 22.03x with a market capitalization of INR 1,792,917 crore. Return on equity is 8.76% and revenue growth is +29.80%.",
-        "published_at": "2026-12-09T16:21:18.474128+00:00",
+        "published_at": "2026-12-09T16:54:08.900760+00:00",
         "corroborated": false
       },
       {
@@ -259,24 +259,24 @@
       }
     ],
     "plain_brief": {
-      "en": "Reliance Industries Limited (RELIANCE.NS) is at INR 1324.90. Our zero-trust desk assigns a 46.2% calibrated upside probability (Neutral / Hold Watch, Low Dissent). Educational paper research only — no returns are promised; markets involve risk.",
-      "hi": "Reliance Industries Limited (RELIANCE.NS) का मूल्य INR 1324.90 है। हमारे मल्टी-एजेंट विश्लेषण के अनुसार संभावित सकारात्मक स्कोर 46.2% है (Neutral / Hold Watch, Low Dissent)। यह केवल शैक्षिक और पेपर पोर्टफोलियो शोध के लिए है — किसी रिटर्न की गारंटी नहीं है; निवेश में जोखिम है।",
-      "ml": "Reliance Industries Limited (RELIANCE.NS) നിലവിൽ INR 1324.90 നിരക്കിലാണ്. ഞങ്ങളുടെ മൾട്ടി-ഏജന്റ് വിലയിരുത്തലിൽ 46.2% കാലിബ്രേറ്റഡ് സാധ്യത കാണുന്നു (Neutral / Hold Watch, Low Dissent). ഇത് വിദ്യാഭ്യാസപരമായ പേപ്പർ പോർട്ട്ഫോളിയോ ഗവേഷണത്തിന് മാത്രമാണ് — ലാഭം ഉറപ്പുനൽകുന്നില്ല; വിപണിയിൽ നഷ്ടസാധ്യതയുണ്ട്.",
-      "ta": "Reliance Industries Limited (RELIANCE.NS) தற்போது INR 1324.90 விலையில் உள்ளது. எங்கள் பல-முகவர் ஆய்வில் 46.2% அளவீடு செய்யப்பட்ட வாய்ப்பு உள்ளது (Neutral / Hold Watch, Low Dissent). இது கல்வி மற்றும் காகித போர்ட்ஃபோலியோ ஆராய்ச்சிக்காக மட்டுமே — வருமானத்திற்கு எந்த உத்தரவாதமும் இல்லை; சந்தை அபாயம் உள்ளது."
+      "en": "Reliance Industries Limited (RELIANCE.NS) is at INR 1324.90. Calibrated upside probability: 46.2% (Neutral / Hold Watch, Low Dissent). Educational paper research only — no returns promised.",
+      "hi": "Reliance Industries Limited (RELIANCE.NS) का मूल्य INR 1324.90 है। संभावित सकारात्मक स्कोर 46.2% है (Neutral / Hold Watch, Low Dissent)। यह केवल शैक्षिक पेपर शोध है — रिटर्न की गारंटी नहीं है।",
+      "ml": "Reliance Industries Limited (RELIANCE.NS) നിലവിൽ INR 1324.90 നിരക്കിലാണ്. 46.2% കാലിബ്രേറ്റഡ് സാധ്യത കാണുന്നു (Neutral / Hold Watch, Low Dissent). വിദ്യാഭ്യാസപരമായ പേപ്പർ ഗവേഷണം മാത്രം — ലാഭം ഉറപ്പില്ല.",
+      "ta": "Reliance Industries Limited (RELIANCE.NS) தற்போது INR 1324.90 விலையில் உள்ளது. 46.2% அளவீடு செய்யப்பட்ட வாய்ப்பு உள்ளது (Neutral / Hold Watch, Low Dissent). கல்வி காகித ஆய்வு மட்டுமே — வருமான உத்தரவாதம் இல்லை."
     },
     "risk_disclosure": "Educational research and paper portfolio simulation only — NOT SEBI-registered investment advice. Markets carry capital risk; past returns do not guarantee future performance.",
     "telemetry": {
-      "firewall_ms": 0.85,
-      "quant_ms": 0.01,
-      "llm_ms": 1.04,
-      "total_ms": 2.38,
+      "firewall_ms": 0.78,
+      "quant_ms": 0.02,
+      "llm_ms": 1.06,
+      "total_ms": 2.33,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_inr": 0.0,
       "mode": "fallback",
       "model": "gemini-3.8-flash"
     },
-    "generated_at": "2026-12-09T16:21:21.962394+00:00"
+    "generated_at": "2026-12-09T16:54:10.636970+00:00"
   },
   {
     "ticker": "TCS.NS",
@@ -297,23 +297,23 @@
         "role": "Bull",
         "stance": "Bullish",
         "confidence": 0.789,
-        "summary": "Constructive trend in TCS.NS supported by 3M momentum (+22.61%) and operating fundamentals.",
+        "summary": "Constructive trend in TCS.NS supported by 3M momentum (+22.61%) and fundamentals.",
         "key_points": [
-          "1M/3M price momentum sits at +7.78% / +22.61%.",
-          "Valuation multiple stands at 18.86x trailing P/E."
+          "1M/3M momentum: +7.78% / +22.61%.",
+          "Trailing P/E: 18.86x."
         ],
         "citations": [
           {
-            "claim": "TCS.NS exhibits +22.61% 3-month return.",
+            "claim": "TCS.NS 3M return is +22.61%.",
             "chunk_id": "tcs-mkt-1",
-            "quote": "Tata Consultancy Services Limited (TCS.NS) last traded at INR 2693.00 in the Technology sector",
+            "quote": "Tata Consultancy Services Limited (TCS.NS) traded at INR 2693.00 in the Technology sector",
             "source_name": "Yahoo Finance NSE Market Data",
             "source_url": "https://finance.yahoo.com/quote/TCS.NS",
             "trust_tier": 1,
             "verified": true
           },
           {
-            "claim": "Tata Consultancy Services Limited fundamental profile anchors thesis.",
+            "claim": "Tata Consultancy Services Limited catalyst anchors thesis.",
             "chunk_id": "tcs-yfnews-1",
             "quote": "Can Best Buy (BBY) Stay Reasonable On Future Cash Flow?",
             "source_name": "Simply Wall St.",
@@ -327,23 +327,23 @@
         "role": "Bear",
         "stance": "Bearish",
         "confidence": 0.4786,
-        "summary": "Risk desk highlights 33.31% annualized realized volatility and valuation sensitivity at 18.86x P/E.",
+        "summary": "Risk desk highlights 33.31% volatility and valuation sensitivity at 18.86x P/E.",
         "key_points": [
-          "Realized volatility is 33.31%, creating drawdown risk.",
-          "Margin or macro headwinds could compress multiples if growth moderates."
+          "Realized volatility is 33.31%.",
+          "Macro/margin headwinds could compress multiples."
         ],
         "citations": [
           {
             "claim": "Annualized volatility is 33.31%.",
             "chunk_id": "tcs-mkt-1",
-            "quote": "Tata Consultancy Services Limited (TCS.NS) last traded at INR 2693.00 in the Technology sector",
+            "quote": "Tata Consultancy Services Limited (TCS.NS) traded at INR 2693.00 in the Technology sector",
             "source_name": "Yahoo Finance NSE Market Data",
             "source_url": "https://finance.yahoo.com/quote/TCS.NS",
             "trust_tier": 1,
             "verified": true
           },
           {
-            "claim": "Trailing P/E valuation stands at 18.86x.",
+            "claim": "Trailing P/E stands at 18.86x.",
             "chunk_id": "tcs-fund-1",
             "quote": "Tata Consultancy Services Limited (TCS.NS) trades at a trailing P/E of 18.86x with a market capitalization of INR 974,351 crore",
             "source_name": "Yahoo Finance Fundamentals",
@@ -357,14 +357,14 @@
         "role": "ForensicSkeptic",
         "stance": "Skeptical",
         "confidence": 0.5,
-        "summary": "Forensic audit accepts only 6 firewall-verified chunks and requires Tier-1/Tier-2 corroboration before adjusting conviction.",
+        "summary": "Forensic audit accepts 6 firewall-verified chunks and requires Tier-1/Tier-2 corroboration.",
         "key_points": [
-          "Tier-3 uncorroborated rumours and injection directives are excluded from evidence.",
-          "Every claim is cross-checked for exact verbatim provenance."
+          "Tier-3 uncorroborated rumours and injections excluded.",
+          "Every claim cross-checked verbatim."
         ],
         "citations": [
           {
-            "claim": "Fundamentals verified directly from Tier-1 key statistics.",
+            "claim": "Fundamentals verified from Tier-1 statistics.",
             "chunk_id": "tcs-fund-1",
             "quote": "Tata Consultancy Services Limited (TCS.NS) trades at a trailing P/E of 18.86x with a market capitalization of INR 974,351 crore",
             "source_name": "Yahoo Finance Fundamentals",
@@ -378,23 +378,23 @@
         "role": "Judge",
         "stance": "Neutral / Hold Watch",
         "confidence": 0.5609,
-        "summary": "Synthesizing quant base (0.57) with Bull (0.79) vs Bear (0.48) yields High Dissent (spread 0.31) and calibrated probability 0.56.",
+        "summary": "Quant base (0.57) with Bull (0.79) vs Bear (0.48) yields High Dissent (0.56).",
         "key_points": [
-          "Base quant probability: 0.5668; Calibrated probability: 0.5609.",
-          "Dissent regime: High Dissent (0.31)."
+          "Quant base: 0.5668; Calibrated: 0.5609.",
+          "Dissent: High Dissent (0.31)."
         ],
         "citations": [
           {
-            "claim": "Latest price and return anchor Judge calibration.",
+            "claim": "Latest price anchors Judge calibration.",
             "chunk_id": "tcs-mkt-1",
-            "quote": "Tata Consultancy Services Limited (TCS.NS) last traded at INR 2693.00 in the Technology sector",
+            "quote": "Tata Consultancy Services Limited (TCS.NS) traded at INR 2693.00 in the Technology sector",
             "source_name": "Yahoo Finance NSE Market Data",
             "source_url": "https://finance.yahoo.com/quote/TCS.NS",
             "trust_tier": 1,
             "verified": true
           },
           {
-            "claim": "Primary verified news/catalyst factored into consensus.",
+            "claim": "Verified news factored into consensus.",
             "chunk_id": "tcs-yfnews-1",
             "quote": "Can Best Buy (BBY) Stay Reasonable On Future Cash Flow?",
             "source_name": "Simply Wall St.",
@@ -407,16 +407,16 @@
     ],
     "verified_citations": [
       {
-        "claim": "TCS.NS exhibits +22.61% 3-month return.",
+        "claim": "TCS.NS 3M return is +22.61%.",
         "chunk_id": "tcs-mkt-1",
-        "quote": "Tata Consultancy Services Limited (TCS.NS) last traded at INR 2693.00 in the Technology sector",
+        "quote": "Tata Consultancy Services Limited (TCS.NS) traded at INR 2693.00 in the Technology sector",
         "source_name": "Yahoo Finance NSE Market Data",
         "source_url": "https://finance.yahoo.com/quote/TCS.NS",
         "trust_tier": 1,
         "verified": true
       },
       {
-        "claim": "Tata Consultancy Services Limited fundamental profile anchors thesis.",
+        "claim": "Tata Consultancy Services Limited catalyst anchors thesis.",
         "chunk_id": "tcs-yfnews-1",
         "quote": "Can Best Buy (BBY) Stay Reasonable On Future Cash Flow?",
         "source_name": "Simply Wall St.",
@@ -425,7 +425,7 @@
         "verified": true
       },
       {
-        "claim": "Trailing P/E valuation stands at 18.86x.",
+        "claim": "Trailing P/E stands at 18.86x.",
         "chunk_id": "tcs-fund-1",
         "quote": "Tata Consultancy Services Limited (TCS.NS) trades at a trailing P/E of 18.86x with a market capitalization of INR 974,351 crore",
         "source_name": "Yahoo Finance Fundamentals",
@@ -445,9 +445,9 @@
         "source_name": "Yahoo Finance NSE Market Data",
         "source_url": "https://finance.yahoo.com/quote/TCS.NS",
         "trust_tier": 1,
-        "title": "TCS.NS Live NSE 3M Price & Volatility",
-        "content": "Tata Consultancy Services Limited (TCS.NS) last traded at INR 2693.00 in the Technology sector. 1-month return is +7.78%, 3-month return is +22.61%, and annualized 3-month realized volatility is 33.31%. 52-week range is INR 1976.80 to INR 3350.00.",
-        "published_at": "2026-12-09T16:21:21.962473+00:00",
+        "title": "TCS.NS 3M Price & Volatility Summary",
+        "content": "Tata Consultancy Services Limited (TCS.NS) traded at INR 2693.00 in the Technology sector. 1-month return is +7.78%, 3-month return is +22.61%, and annualized 3-month realized volatility is 33.31%. 52-week range is INR 1976.80 to INR 3350.00.",
+        "published_at": "2026-12-09T16:54:11.524011+00:00",
         "corroborated": false
       },
       {
@@ -456,9 +456,9 @@
         "source_name": "Yahoo Finance Fundamentals",
         "source_url": "https://finance.yahoo.com/quote/TCS.NS/key-statistics",
         "trust_tier": 1,
-        "title": "TCS.NS Key Valuation & Financial Ratios",
+        "title": "TCS.NS Valuation & Fundamentals",
         "content": "Tata Consultancy Services Limited (TCS.NS) trades at a trailing P/E of 18.86x with a market capitalization of INR 974,351 crore. Return on equity is 45.57% and revenue growth is +11.20%.",
-        "published_at": "2026-12-09T16:21:21.962473+00:00",
+        "published_at": "2026-12-09T16:54:11.524011+00:00",
         "corroborated": false
       },
       {
@@ -507,24 +507,24 @@
       }
     ],
     "plain_brief": {
-      "en": "Tata Consultancy Services Limited (TCS.NS) is at INR 2693.00. Our zero-trust desk assigns a 56.1% calibrated upside probability (Neutral / Hold Watch, High Dissent). Educational paper research only — no returns are promised; markets involve risk.",
-      "hi": "Tata Consultancy Services Limited (TCS.NS) का मूल्य INR 2693.00 है। हमारे मल्टी-एजेंट विश्लेषण के अनुसार संभावित सकारात्मक स्कोर 56.1% है (Neutral / Hold Watch, High Dissent)। यह केवल शैक्षिक और पेपर पोर्टफोलियो शोध के लिए है — किसी रिटर्न की गारंटी नहीं है; निवेश में जोखिम है।",
-      "ml": "Tata Consultancy Services Limited (TCS.NS) നിലവിൽ INR 2693.00 നിരക്കിലാണ്. ഞങ്ങളുടെ മൾട്ടി-ഏജന്റ് വിലയിരുത്തലിൽ 56.1% കാലിബ്രേറ്റഡ് സാധ്യത കാണുന്നു (Neutral / Hold Watch, High Dissent). ഇത് വിദ്യാഭ്യാസപരമായ പേപ്പർ പോർട്ട്ഫോളിയോ ഗവേഷണത്തിന് മാത്രമാണ് — ലാഭം ഉറപ്പുനൽകുന്നില്ല; വിപണിയിൽ നഷ്ടസാധ്യതയുണ്ട്.",
-      "ta": "Tata Consultancy Services Limited (TCS.NS) தற்போது INR 2693.00 விலையில் உள்ளது. எங்கள் பல-முகவர் ஆய்வில் 56.1% அளவீடு செய்யப்பட்ட வாய்ப்பு உள்ளது (Neutral / Hold Watch, High Dissent). இது கல்வி மற்றும் காகித போர்ட்ஃபோலியோ ஆராய்ச்சிக்காக மட்டுமே — வருமானத்திற்கு எந்த உத்தரவாதமும் இல்லை; சந்தை அபாயம் உள்ளது."
+      "en": "Tata Consultancy Services Limited (TCS.NS) is at INR 2693.00. Calibrated upside probability: 56.1% (Neutral / Hold Watch, High Dissent). Educational paper research only — no returns promised.",
+      "hi": "Tata Consultancy Services Limited (TCS.NS) का मूल्य INR 2693.00 है। संभावित सकारात्मक स्कोर 56.1% है (Neutral / Hold Watch, High Dissent)। यह केवल शैक्षिक पेपर शोध है — रिटर्न की गारंटी नहीं है।",
+      "ml": "Tata Consultancy Services Limited (TCS.NS) നിലവിൽ INR 2693.00 നിരക്കിലാണ്. 56.1% കാലിബ്രേറ്റഡ് സാധ്യത കാണുന്നു (Neutral / Hold Watch, High Dissent). വിദ്യാഭ്യാസപരമായ പേപ്പർ ഗവേഷണം മാത്രം — ലാഭം ഉറപ്പില്ല.",
+      "ta": "Tata Consultancy Services Limited (TCS.NS) தற்போது INR 2693.00 விலையில் உள்ளது. 56.1% அளவீடு செய்யப்பட்ட வாய்ப்பு உள்ளது (Neutral / Hold Watch, High Dissent). கல்வி காகித ஆய்வு மட்டுமே — வருமான உத்தரவாதம் இல்லை."
     },
     "risk_disclosure": "Educational research and paper portfolio simulation only — NOT SEBI-registered investment advice. Markets carry capital risk; past returns do not guarantee future performance.",
     "telemetry": {
-      "firewall_ms": 0.29,
+      "firewall_ms": 0.56,
       "quant_ms": 0.01,
-      "llm_ms": 0.44,
-      "total_ms": 0.95,
+      "llm_ms": 0.69,
+      "total_ms": 1.5,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_inr": 0.0,
       "mode": "fallback",
       "model": "gemini-3.8-flash"
     },
-    "generated_at": "2026-12-09T16:21:22.534626+00:00"
+    "generated_at": "2026-12-09T16:54:11.763889+00:00"
   },
   {
     "ticker": "HDFCBANK.NS",
@@ -545,23 +545,23 @@
         "role": "Bull",
         "stance": "Bullish",
         "confidence": 0.8358,
-        "summary": "Constructive trend in HDFCBANK.NS supported by 3M momentum (+26.11%) and operating fundamentals.",
+        "summary": "Constructive trend in HDFCBANK.NS supported by 3M momentum (+26.11%) and fundamentals.",
         "key_points": [
-          "1M/3M price momentum sits at +9.93% / +26.11%.",
-          "Valuation multiple stands at 18.90x trailing P/E."
+          "1M/3M momentum: +9.93% / +26.11%.",
+          "Trailing P/E: 18.90x."
         ],
         "citations": [
           {
-            "claim": "HDFCBANK.NS exhibits +26.11% 3-month return.",
+            "claim": "HDFCBANK.NS 3M return is +26.11%.",
             "chunk_id": "hdfcbank-mkt-1",
-            "quote": "HDFC Bank Limited (HDFCBANK.NS) last traded at INR 866.50 in the Financial Services sector",
+            "quote": "HDFC Bank Limited (HDFCBANK.NS) traded at INR 866.50 in the Financial Services sector",
             "source_name": "Yahoo Finance NSE Market Data",
             "source_url": "https://finance.yahoo.com/quote/HDFCBANK.NS",
             "trust_tier": 1,
             "verified": true
           },
           {
-            "claim": "HDFC Bank Limited fundamental profile anchors thesis.",
+            "claim": "HDFC Bank Limited catalyst anchors thesis.",
             "chunk_id": "hdfcbank-yfnews-2",
             "quote": "9 Big Funds Bought HDFC Bank Last Quarter, While 5 Sold",
             "source_name": "TIKR",
@@ -575,23 +575,23 @@
         "role": "Bear",
         "stance": "Bearish",
         "confidence": 0.4299,
-        "summary": "Risk desk highlights 25.28% annualized realized volatility and valuation sensitivity at 18.90x P/E.",
+        "summary": "Risk desk highlights 25.28% volatility and valuation sensitivity at 18.90x P/E.",
         "key_points": [
-          "Realized volatility is 25.28%, creating drawdown risk.",
-          "Margin or macro headwinds could compress multiples if growth moderates."
+          "Realized volatility is 25.28%.",
+          "Macro/margin headwinds could compress multiples."
         ],
         "citations": [
           {
             "claim": "Annualized volatility is 25.28%.",
             "chunk_id": "hdfcbank-mkt-1",
-            "quote": "HDFC Bank Limited (HDFCBANK.NS) last traded at INR 866.50 in the Financial Services sector",
+            "quote": "HDFC Bank Limited (HDFCBANK.NS) traded at INR 866.50 in the Financial Services sector",
             "source_name": "Yahoo Finance NSE Market Data",
             "source_url": "https://finance.yahoo.com/quote/HDFCBANK.NS",
             "trust_tier": 1,
             "verified": true
           },
           {
-            "claim": "Trailing P/E valuation stands at 18.90x.",
+            "claim": "Trailing P/E stands at 18.90x.",
             "chunk_id": "hdfcbank-fund-1",
             "quote": "HDFC Bank Limited (HDFCBANK.NS) trades at a trailing P/E of 18.90x with a market capitalization of INR 1,337,434 crore",
             "source_name": "Yahoo Finance Fundamentals",
@@ -605,14 +605,14 @@
         "role": "ForensicSkeptic",
         "stance": "Skeptical",
         "confidence": 0.53,
-        "summary": "Forensic audit accepts only 7 firewall-verified chunks and requires Tier-1/Tier-2 corroboration before adjusting conviction.",
+        "summary": "Forensic audit accepts 7 firewall-verified chunks and requires Tier-1/Tier-2 corroboration.",
         "key_points": [
-          "Tier-3 uncorroborated rumours and injection directives are excluded from evidence.",
-          "Every claim is cross-checked for exact verbatim provenance."
+          "Tier-3 uncorroborated rumours and injections excluded.",
+          "Every claim cross-checked verbatim."
         ],
         "citations": [
           {
-            "claim": "Fundamentals verified directly from Tier-1 key statistics.",
+            "claim": "Fundamentals verified from Tier-1 statistics.",
             "chunk_id": "hdfcbank-fund-1",
             "quote": "HDFC Bank Limited (HDFCBANK.NS) trades at a trailing P/E of 18.90x with a market capitalization of INR 1,337,434 crore",
             "source_name": "Yahoo Finance Fundamentals",
@@ -626,23 +626,23 @@
         "role": "Judge",
         "stance": "Neutral / Hold Watch",
         "confidence": 0.5688,
-        "summary": "Synthesizing quant base (0.61) with Bull (0.84) vs Bear (0.43) yields High Dissent (spread 0.41) and calibrated probability 0.57.",
+        "summary": "Quant base (0.61) with Bull (0.84) vs Bear (0.43) yields High Dissent (0.57).",
         "key_points": [
-          "Base quant probability: 0.6090; Calibrated probability: 0.5688.",
-          "Dissent regime: High Dissent (0.41)."
+          "Quant base: 0.6090; Calibrated: 0.5688.",
+          "Dissent: High Dissent (0.41)."
         ],
         "citations": [
           {
-            "claim": "Latest price and return anchor Judge calibration.",
+            "claim": "Latest price anchors Judge calibration.",
             "chunk_id": "hdfcbank-mkt-1",
-            "quote": "HDFC Bank Limited (HDFCBANK.NS) last traded at INR 866.50 in the Financial Services sector",
+            "quote": "HDFC Bank Limited (HDFCBANK.NS) traded at INR 866.50 in the Financial Services sector",
             "source_name": "Yahoo Finance NSE Market Data",
             "source_url": "https://finance.yahoo.com/quote/HDFCBANK.NS",
             "trust_tier": 1,
             "verified": true
           },
           {
-            "claim": "Primary verified news/catalyst factored into consensus.",
+            "claim": "Verified news factored into consensus.",
             "chunk_id": "hdfcbank-yfnews-1",
             "quote": "HDFC Bank Limited (HDB) Faces Margin and Leadership Challenges: Can India’s Banking Giant Regain Investor Confidence?",
             "source_name": "Insider Monkey",
@@ -655,16 +655,16 @@
     ],
     "verified_citations": [
       {
-        "claim": "HDFCBANK.NS exhibits +26.11% 3-month return.",
+        "claim": "HDFCBANK.NS 3M return is +26.11%.",
         "chunk_id": "hdfcbank-mkt-1",
-        "quote": "HDFC Bank Limited (HDFCBANK.NS) last traded at INR 866.50 in the Financial Services sector",
+        "quote": "HDFC Bank Limited (HDFCBANK.NS) traded at INR 866.50 in the Financial Services sector",
         "source_name": "Yahoo Finance NSE Market Data",
         "source_url": "https://finance.yahoo.com/quote/HDFCBANK.NS",
         "trust_tier": 1,
         "verified": true
       },
       {
-        "claim": "HDFC Bank Limited fundamental profile anchors thesis.",
+        "claim": "HDFC Bank Limited catalyst anchors thesis.",
         "chunk_id": "hdfcbank-yfnews-2",
         "quote": "9 Big Funds Bought HDFC Bank Last Quarter, While 5 Sold",
         "source_name": "TIKR",
@@ -673,7 +673,7 @@
         "verified": true
       },
       {
-        "claim": "Trailing P/E valuation stands at 18.90x.",
+        "claim": "Trailing P/E stands at 18.90x.",
         "chunk_id": "hdfcbank-fund-1",
         "quote": "HDFC Bank Limited (HDFCBANK.NS) trades at a trailing P/E of 18.90x with a market capitalization of INR 1,337,434 crore",
         "source_name": "Yahoo Finance Fundamentals",
@@ -682,7 +682,7 @@
         "verified": true
       },
       {
-        "claim": "Primary verified news/catalyst factored into consensus.",
+        "claim": "Verified news factored into consensus.",
         "chunk_id": "hdfcbank-yfnews-1",
         "quote": "HDFC Bank Limited (HDB) Faces Margin and Leadership Challenges: Can India’s Banking Giant Regain Investor Confidence?",
         "source_name": "Insider Monkey",
@@ -702,9 +702,9 @@
         "source_name": "Yahoo Finance NSE Market Data",
         "source_url": "https://finance.yahoo.com/quote/HDFCBANK.NS",
         "trust_tier": 1,
-        "title": "HDFCBANK.NS Live NSE 3M Price & Volatility",
-        "content": "HDFC Bank Limited (HDFCBANK.NS) last traded at INR 866.50 in the Financial Services sector. 1-month return is +9.93%, 3-month return is +26.11%, and annualized 3-month realized volatility is 25.28%. 52-week range is INR 669.20 to INR 1006.40.",
-        "published_at": "2026-12-09T16:21:22.534672+00:00",
+        "title": "HDFCBANK.NS 3M Price & Volatility Summary",
+        "content": "HDFC Bank Limited (HDFCBANK.NS) traded at INR 866.50 in the Financial Services sector. 1-month return is +9.93%, 3-month return is +26.11%, and annualized 3-month realized volatility is 25.28%. 52-week range is INR 669.20 to INR 1006.40.",
+        "published_at": "2026-12-09T16:54:13.363400+00:00",
         "corroborated": false
       },
       {
@@ -713,9 +713,9 @@
         "source_name": "Yahoo Finance Fundamentals",
         "source_url": "https://finance.yahoo.com/quote/HDFCBANK.NS/key-statistics",
         "trust_tier": 1,
-        "title": "HDFCBANK.NS Key Valuation & Financial Ratios",
+        "title": "HDFCBANK.NS Valuation & Fundamentals",
         "content": "HDFC Bank Limited (HDFCBANK.NS) trades at a trailing P/E of 18.90x with a market capitalization of INR 1,337,434 crore. Return on equity is 11.00% and revenue growth is +80.80%.",
-        "published_at": "2026-12-09T16:21:22.534672+00:00",
+        "published_at": "2026-12-09T16:54:13.363400+00:00",
         "corroborated": false
       },
       {
@@ -775,24 +775,24 @@
       }
     ],
     "plain_brief": {
-      "en": "HDFC Bank Limited (HDFCBANK.NS) is at INR 866.50. Our zero-trust desk assigns a 56.9% calibrated upside probability (Neutral / Hold Watch, High Dissent). Educational paper research only — no returns are promised; markets involve risk.",
-      "hi": "HDFC Bank Limited (HDFCBANK.NS) का मूल्य INR 866.50 है। हमारे मल्टी-एजेंट विश्लेषण के अनुसार संभावित सकारात्मक स्कोर 56.9% है (Neutral / Hold Watch, High Dissent)। यह केवल शैक्षिक और पेपर पोर्टफोलियो शोध के लिए है — किसी रिटर्न की गारंटी नहीं है; निवेश में जोखिम है।",
-      "ml": "HDFC Bank Limited (HDFCBANK.NS) നിലവിൽ INR 866.50 നിരക്കിലാണ്. ഞങ്ങളുടെ മൾട്ടി-ഏജന്റ് വിലയിരുത്തലിൽ 56.9% കാലിബ്രേറ്റഡ് സാധ്യത കാണുന്നു (Neutral / Hold Watch, High Dissent). ഇത് വിദ്യാഭ്യാസപരമായ പേപ്പർ പോർട്ട്ഫോളിയോ ഗവേഷണത്തിന് മാത്രമാണ് — ലാഭം ഉറപ്പുനൽകുന്നില്ല; വിപണിയിൽ നഷ്ടസാധ്യതയുണ്ട്.",
-      "ta": "HDFC Bank Limited (HDFCBANK.NS) தற்போது INR 866.50 விலையில் உள்ளது. எங்கள் பல-முகவர் ஆய்வில் 56.9% அளவீடு செய்யப்பட்ட வாய்ப்பு உள்ளது (Neutral / Hold Watch, High Dissent). இது கல்வி மற்றும் காகித போர்ட்ஃபோலியோ ஆராய்ச்சிக்காக மட்டுமே — வருமானத்திற்கு எந்த உத்தரவாதமும் இல்லை; சந்தை அபாயம் உள்ளது."
+      "en": "HDFC Bank Limited (HDFCBANK.NS) is at INR 866.50. Calibrated upside probability: 56.9% (Neutral / Hold Watch, High Dissent). Educational paper research only — no returns promised.",
+      "hi": "HDFC Bank Limited (HDFCBANK.NS) का मूल्य INR 866.50 है। संभावित सकारात्मक स्कोर 56.9% है (Neutral / Hold Watch, High Dissent)। यह केवल शैक्षिक पेपर शोध है — रिटर्न की गारंटी नहीं है।",
+      "ml": "HDFC Bank Limited (HDFCBANK.NS) നിലവിൽ INR 866.50 നിരക്കിലാണ്. 56.9% കാലിബ്രേറ്റഡ് സാധ്യത കാണുന്നു (Neutral / Hold Watch, High Dissent). വിദ്യാഭ്യാസപരമായ പേപ്പർ ഗവേഷണം മാത്രം — ലാഭം ഉറപ്പില്ല.",
+      "ta": "HDFC Bank Limited (HDFCBANK.NS) தற்போது INR 866.50 விலையில் உள்ளது. 56.9% அளவீடு செய்யப்பட்ட வாய்ப்பு உள்ளது (Neutral / Hold Watch, High Dissent). கல்வி காகித ஆய்வு மட்டுமே — வருமான உத்தரவாதம் இல்லை."
     },
     "risk_disclosure": "Educational research and paper portfolio simulation only — NOT SEBI-registered investment advice. Markets carry capital risk; past returns do not guarantee future performance.",
     "telemetry": {
-      "firewall_ms": 0.81,
+      "firewall_ms": 0.47,
       "quant_ms": 0.01,
-      "llm_ms": 1.37,
-      "total_ms": 12.45,
+      "llm_ms": 0.63,
+      "total_ms": 1.39,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_inr": 0.0,
       "mode": "fallback",
       "model": "gemini-3.8-flash"
     },
-    "generated_at": "2026-12-09T16:21:23.240909+00:00"
+    "generated_at": "2026-12-09T16:54:13.685000+00:00"
   },
   {
     "ticker": "INFY.NS",
@@ -813,23 +813,23 @@
         "role": "Bull",
         "stance": "Bullish",
         "confidence": 0.7754,
-        "summary": "Constructive trend in INFY.NS supported by 3M momentum (+23.82%) and operating fundamentals.",
+        "summary": "Constructive trend in INFY.NS supported by 3M momentum (+23.82%) and fundamentals.",
         "key_points": [
-          "1M/3M price momentum sits at +6.04% / +23.82%.",
-          "Valuation multiple stands at 16.59x trailing P/E."
+          "1M/3M momentum: +6.04% / +23.82%.",
+          "Trailing P/E: 16.59x."
         ],
         "citations": [
           {
-            "claim": "INFY.NS exhibits +23.82% 3-month return.",
+            "claim": "INFY.NS 3M return is +23.82%.",
             "chunk_id": "infy-mkt-1",
-            "quote": "Infosys Limited (INFY.NS) last traded at INR 1252.80 in the Technology sector",
+            "quote": "Infosys Limited (INFY.NS) traded at INR 1252.80 in the Technology sector",
             "source_name": "Yahoo Finance NSE Market Data",
             "source_url": "https://finance.yahoo.com/quote/INFY.NS",
             "trust_tier": 1,
             "verified": true
           },
           {
-            "claim": "Infosys Limited fundamental profile anchors thesis.",
+            "claim": "Infosys Limited catalyst anchors thesis.",
             "chunk_id": "infy-yfnews-1",
             "quote": "Asian Equities Traded in the US as American Depositary Receipts Edge Higher in Wednesday Trading",
             "source_name": "MT Newswires",
@@ -843,23 +843,23 @@
         "role": "Bear",
         "stance": "Bearish",
         "confidence": 0.4833,
-        "summary": "Risk desk highlights 33.10% annualized realized volatility and valuation sensitivity at 16.59x P/E.",
+        "summary": "Risk desk highlights 33.10% volatility and valuation sensitivity at 16.59x P/E.",
         "key_points": [
-          "Realized volatility is 33.10%, creating drawdown risk.",
-          "Margin or macro headwinds could compress multiples if growth moderates."
+          "Realized volatility is 33.10%.",
+          "Macro/margin headwinds could compress multiples."
         ],
         "citations": [
           {
             "claim": "Annualized volatility is 33.10%.",
             "chunk_id": "infy-mkt-1",
-            "quote": "Infosys Limited (INFY.NS) last traded at INR 1252.80 in the Technology sector",
+            "quote": "Infosys Limited (INFY.NS) traded at INR 1252.80 in the Technology sector",
             "source_name": "Yahoo Finance NSE Market Data",
             "source_url": "https://finance.yahoo.com/quote/INFY.NS",
             "trust_tier": 1,
             "verified": true
           },
           {
-            "claim": "Trailing P/E valuation stands at 16.59x.",
+            "claim": "Trailing P/E stands at 16.59x.",
             "chunk_id": "infy-fund-1",
             "quote": "Infosys Limited (INFY.NS) trades at a trailing P/E of 16.59x with a market capitalization of INR 507,467 crore",
             "source_name": "Yahoo Finance Fundamentals",
@@ -873,14 +873,14 @@
         "role": "ForensicSkeptic",
         "stance": "Skeptical",
         "confidence": 0.5,
-        "summary": "Forensic audit accepts only 6 firewall-verified chunks and requires Tier-1/Tier-2 corroboration before adjusting conviction.",
+        "summary": "Forensic audit accepts 6 firewall-verified chunks and requires Tier-1/Tier-2 corroboration.",
         "key_points": [
-          "Tier-3 uncorroborated rumours and injection directives are excluded from evidence.",
-          "Every claim is cross-checked for exact verbatim provenance."
+          "Tier-3 uncorroborated rumours and injections excluded.",
+          "Every claim cross-checked verbatim."
         ],
         "citations": [
           {
-            "claim": "Fundamentals verified directly from Tier-1 key statistics.",
+            "claim": "Fundamentals verified from Tier-1 statistics.",
             "chunk_id": "infy-fund-1",
             "quote": "Infosys Limited (INFY.NS) trades at a trailing P/E of 16.59x with a market capitalization of INR 507,467 crore",
             "source_name": "Yahoo Finance Fundamentals",
@@ -894,23 +894,23 @@
         "role": "Judge",
         "stance": "Neutral / Hold Watch",
         "confidence": 0.5752,
-        "summary": "Synthesizing quant base (0.56) with Bull (0.78) vs Bear (0.48) yields Moderate Dissent (spread 0.29) and calibrated probability 0.58.",
+        "summary": "Quant base (0.56) with Bull (0.78) vs Bear (0.48) yields Moderate Dissent (0.58).",
         "key_points": [
-          "Base quant probability: 0.5649; Calibrated probability: 0.5752.",
-          "Dissent regime: Moderate Dissent (0.29)."
+          "Quant base: 0.5649; Calibrated: 0.5752.",
+          "Dissent: Moderate Dissent (0.29)."
         ],
         "citations": [
           {
-            "claim": "Latest price and return anchor Judge calibration.",
+            "claim": "Latest price anchors Judge calibration.",
             "chunk_id": "infy-mkt-1",
-            "quote": "Infosys Limited (INFY.NS) last traded at INR 1252.80 in the Technology sector",
+            "quote": "Infosys Limited (INFY.NS) traded at INR 1252.80 in the Technology sector",
             "source_name": "Yahoo Finance NSE Market Data",
             "source_url": "https://finance.yahoo.com/quote/INFY.NS",
             "trust_tier": 1,
             "verified": true
           },
           {
-            "claim": "Primary verified news/catalyst factored into consensus.",
+            "claim": "Verified news factored into consensus.",
             "chunk_id": "infy-yfnews-1",
             "quote": "Asian Equities Traded in the US as American Depositary Receipts Edge Higher in Wednesday Trading",
             "source_name": "MT Newswires",
@@ -923,16 +923,16 @@
     ],
     "verified_citations": [
       {
-        "claim": "INFY.NS exhibits +23.82% 3-month return.",
+        "claim": "INFY.NS 3M return is +23.82%.",
         "chunk_id": "infy-mkt-1",
-        "quote": "Infosys Limited (INFY.NS) last traded at INR 1252.80 in the Technology sector",
+        "quote": "Infosys Limited (INFY.NS) traded at INR 1252.80 in the Technology sector",
         "source_name": "Yahoo Finance NSE Market Data",
         "source_url": "https://finance.yahoo.com/quote/INFY.NS",
         "trust_tier": 1,
         "verified": true
       },
       {
-        "claim": "Infosys Limited fundamental profile anchors thesis.",
+        "claim": "Infosys Limited catalyst anchors thesis.",
         "chunk_id": "infy-yfnews-1",
         "quote": "Asian Equities Traded in the US as American Depositary Receipts Edge Higher in Wednesday Trading",
         "source_name": "MT Newswires",
@@ -941,7 +941,7 @@
         "verified": true
       },
       {
-        "claim": "Trailing P/E valuation stands at 16.59x.",
+        "claim": "Trailing P/E stands at 16.59x.",
         "chunk_id": "infy-fund-1",
         "quote": "Infosys Limited (INFY.NS) trades at a trailing P/E of 16.59x with a market capitalization of INR 507,467 crore",
         "source_name": "Yahoo Finance Fundamentals",
@@ -961,9 +961,9 @@
         "source_name": "Yahoo Finance NSE Market Data",
         "source_url": "https://finance.yahoo.com/quote/INFY.NS",
         "trust_tier": 1,
-        "title": "INFY.NS Live NSE 3M Price & Volatility",
-        "content": "Infosys Limited (INFY.NS) last traded at INR 1252.80 in the Technology sector. 1-month return is +6.04%, 3-month return is +23.82%, and annualized 3-month realized volatility is 33.10%. 52-week range is INR 980.40 to INR 1728.00.",
-        "published_at": "2026-12-09T16:21:23.241015+00:00",
+        "title": "INFY.NS 3M Price & Volatility Summary",
+        "content": "Infosys Limited (INFY.NS) traded at INR 1252.80 in the Technology sector. 1-month return is +6.04%, 3-month return is +23.82%, and annualized 3-month realized volatility is 33.10%. 52-week range is INR 980.40 to INR 1728.00.",
+        "published_at": "2026-12-09T16:54:14.590528+00:00",
         "corroborated": false
       },
       {
@@ -972,9 +972,9 @@
         "source_name": "Yahoo Finance Fundamentals",
         "source_url": "https://finance.yahoo.com/quote/INFY.NS/key-statistics",
         "trust_tier": 1,
-        "title": "INFY.NS Key Valuation & Financial Ratios",
+        "title": "INFY.NS Valuation & Fundamentals",
         "content": "Infosys Limited (INFY.NS) trades at a trailing P/E of 16.59x with a market capitalization of INR 507,467 crore. Return on equity is 29.95% and revenue growth is +1.40%.",
-        "published_at": "2026-12-09T16:21:23.241015+00:00",
+        "published_at": "2026-12-09T16:54:14.590528+00:00",
         "corroborated": false
       },
       {
@@ -1023,24 +1023,24 @@
       }
     ],
     "plain_brief": {
-      "en": "Infosys Limited (INFY.NS) is at INR 1252.80. Our zero-trust desk assigns a 57.5% calibrated upside probability (Neutral / Hold Watch, Moderate Dissent). Educational paper research only — no returns are promised; markets involve risk.",
-      "hi": "Infosys Limited (INFY.NS) का मूल्य INR 1252.80 है। हमारे मल्टी-एजेंट विश्लेषण के अनुसार संभावित सकारात्मक स्कोर 57.5% है (Neutral / Hold Watch, Moderate Dissent)। यह केवल शैक्षिक और पेपर पोर्टफोलियो शोध के लिए है — किसी रिटर्न की गारंटी नहीं है; निवेश में जोखिम है।",
-      "ml": "Infosys Limited (INFY.NS) നിലവിൽ INR 1252.80 നിരക്കിലാണ്. ഞങ്ങളുടെ മൾട്ടി-ഏജന്റ് വിലയിരുത്തലിൽ 57.5% കാലിബ്രേറ്റഡ് സാധ്യത കാണുന്നു (Neutral / Hold Watch, Moderate Dissent). ഇത് വിദ്യാഭ്യാസപരമായ പേപ്പർ പോർട്ട്ഫോളിയോ ഗവേഷണത്തിന് മാത്രമാണ് — ലാഭം ഉറപ്പുനൽകുന്നില്ല; വിപണിയിൽ നഷ്ടസാധ്യതയുണ്ട്.",
-      "ta": "Infosys Limited (INFY.NS) தற்போது INR 1252.80 விலையில் உள்ளது. எங்கள் பல-முகவர் ஆய்வில் 57.5% அளவீடு செய்யப்பட்ட வாய்ப்பு உள்ளது (Neutral / Hold Watch, Moderate Dissent). இது கல்வி மற்றும் காகித போர்ட்ஃபோலியோ ஆராய்ச்சிக்காக மட்டுமே — வருமானத்திற்கு எந்த உத்தரவாதமும் இல்லை; சந்தை அபாயம் உள்ளது."
+      "en": "Infosys Limited (INFY.NS) is at INR 1252.80. Calibrated upside probability: 57.5% (Neutral / Hold Watch, Moderate Dissent). Educational paper research only — no returns promised.",
+      "hi": "Infosys Limited (INFY.NS) का मूल्य INR 1252.80 है। संभावित सकारात्मक स्कोर 57.5% है (Neutral / Hold Watch, Moderate Dissent)। यह केवल शैक्षिक पेपर शोध है — रिटर्न की गारंटी नहीं है।",
+      "ml": "Infosys Limited (INFY.NS) നിലവിൽ INR 1252.80 നിരക്കിലാണ്. 57.5% കാലിബ്രേറ്റഡ് സാധ്യത കാണുന്നു (Neutral / Hold Watch, Moderate Dissent). വിദ്യാഭ്യാസപരമായ പേപ്പർ ഗവേഷണം മാത്രം — ലാഭം ഉറപ്പില്ല.",
+      "ta": "Infosys Limited (INFY.NS) தற்போது INR 1252.80 விலையில் உள்ளது. 57.5% அளவீடு செய்யப்பட்ட வாய்ப்பு உள்ளது (Neutral / Hold Watch, Moderate Dissent). கல்வி காகித ஆய்வு மட்டுமே — வருமான உத்தரவாதம் இல்லை."
     },
     "risk_disclosure": "Educational research and paper portfolio simulation only — NOT SEBI-registered investment advice. Markets carry capital risk; past returns do not guarantee future performance.",
     "telemetry": {
-      "firewall_ms": 0.66,
+      "firewall_ms": 0.39,
       "quant_ms": 0.01,
-      "llm_ms": 0.76,
-      "total_ms": 3.99,
+      "llm_ms": 0.95,
+      "total_ms": 1.77,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_inr": 0.0,
       "mode": "fallback",
       "model": "gemini-3.8-flash"
     },
-    "generated_at": "2026-12-09T16:21:23.970376+00:00"
+    "generated_at": "2026-12-09T16:54:14.837452+00:00"
   },
   {
     "ticker": "ICICIBANK.NS",
@@ -1061,23 +1061,23 @@
         "role": "Bull",
         "stance": "Bullish",
         "confidence": 0.7512,
-        "summary": "Constructive trend in ICICIBANK.NS supported by 3M momentum (+19.88%) and operating fundamentals.",
+        "summary": "Constructive trend in ICICIBANK.NS supported by 3M momentum (+19.88%) and fundamentals.",
         "key_points": [
-          "1M/3M price momentum sits at +5.99% / +19.88%.",
-          "Valuation multiple stands at 20.27x trailing P/E."
+          "1M/3M momentum: +5.99% / +19.88%.",
+          "Trailing P/E: 20.27x."
         ],
         "citations": [
           {
-            "claim": "ICICIBANK.NS exhibits +19.88% 3-month return.",
+            "claim": "ICICIBANK.NS 3M return is +19.88%.",
             "chunk_id": "icicibank-mkt-1",
-            "quote": "ICICI Bank Limited (ICICIBANK.NS) last traded at INR 1665.30 in the Financial Services sector",
+            "quote": "ICICI Bank Limited (ICICIBANK.NS) traded at INR 1665.30 in the Financial Services sector",
             "source_name": "Yahoo Finance NSE Market Data",
             "source_url": "https://finance.yahoo.com/quote/ICICIBANK.NS",
             "trust_tier": 1,
             "verified": true
           },
           {
-            "claim": "ICICI Bank Limited fundamental profile anchors thesis.",
+            "claim": "ICICI Bank Limited catalyst anchors thesis.",
             "chunk_id": "icicibank-yfnews-4",
             "quote": "9 Big Funds Bought HDFC Bank Last Quarter, While 5 Sold",
             "source_name": "TIKR",
@@ -1091,23 +1091,23 @@
         "role": "Bear",
         "stance": "Bearish",
         "confidence": 0.4955,
-        "summary": "Risk desk highlights 27.61% annualized realized volatility and valuation sensitivity at 20.27x P/E.",
+        "summary": "Risk desk highlights 27.61% volatility and valuation sensitivity at 20.27x P/E.",
         "key_points": [
-          "Realized volatility is 27.61%, creating drawdown risk.",
-          "Margin or macro headwinds could compress multiples if growth moderates."
+          "Realized volatility is 27.61%.",
+          "Macro/margin headwinds could compress multiples."
         ],
         "citations": [
           {
             "claim": "Annualized volatility is 27.61%.",
             "chunk_id": "icicibank-mkt-1",
-            "quote": "ICICI Bank Limited (ICICIBANK.NS) last traded at INR 1665.30 in the Financial Services sector",
+            "quote": "ICICI Bank Limited (ICICIBANK.NS) traded at INR 1665.30 in the Financial Services sector",
             "source_name": "Yahoo Finance NSE Market Data",
             "source_url": "https://finance.yahoo.com/quote/ICICIBANK.NS",
             "trust_tier": 1,
             "verified": true
           },
           {
-            "claim": "Trailing P/E valuation stands at 20.27x.",
+            "claim": "Trailing P/E stands at 20.27x.",
             "chunk_id": "icicibank-fund-1",
             "quote": "ICICI Bank Limited (ICICIBANK.NS) trades at a trailing P/E of 20.27x with a market capitalization of INR 1,196,812 crore",
             "source_name": "Yahoo Finance Fundamentals",
@@ -1121,14 +1121,14 @@
         "role": "ForensicSkeptic",
         "stance": "Skeptical",
         "confidence": 0.53,
-        "summary": "Forensic audit accepts only 6 firewall-verified chunks and requires Tier-1/Tier-2 corroboration before adjusting conviction.",
+        "summary": "Forensic audit accepts 6 firewall-verified chunks and requires Tier-1/Tier-2 corroboration.",
         "key_points": [
-          "Tier-3 uncorroborated rumours and injection directives are excluded from evidence.",
-          "Every claim is cross-checked for exact verbatim provenance."
+          "Tier-3 uncorroborated rumours and injections excluded.",
+          "Every claim cross-checked verbatim."
         ],
         "citations": [
           {
-            "claim": "Fundamentals verified directly from Tier-1 key statistics.",
+            "claim": "Fundamentals verified from Tier-1 statistics.",
             "chunk_id": "icicibank-fund-1",
             "quote": "ICICI Bank Limited (ICICIBANK.NS) trades at a trailing P/E of 20.27x with a market capitalization of INR 1,196,812 crore",
             "source_name": "Yahoo Finance Fundamentals",
@@ -1142,23 +1142,23 @@
         "role": "Judge",
         "stance": "Neutral / Hold Watch",
         "confidence": 0.5702,
-        "summary": "Synthesizing quant base (0.58) with Bull (0.75) vs Bear (0.50) yields Moderate Dissent (spread 0.26) and calibrated probability 0.57.",
+        "summary": "Quant base (0.58) with Bull (0.75) vs Bear (0.50) yields Moderate Dissent (0.57).",
         "key_points": [
-          "Base quant probability: 0.5764; Calibrated probability: 0.5702.",
-          "Dissent regime: Moderate Dissent (0.26)."
+          "Quant base: 0.5764; Calibrated: 0.5702.",
+          "Dissent: Moderate Dissent (0.26)."
         ],
         "citations": [
           {
-            "claim": "Latest price and return anchor Judge calibration.",
+            "claim": "Latest price anchors Judge calibration.",
             "chunk_id": "icicibank-mkt-1",
-            "quote": "ICICI Bank Limited (ICICIBANK.NS) last traded at INR 1665.30 in the Financial Services sector",
+            "quote": "ICICI Bank Limited (ICICIBANK.NS) traded at INR 1665.30 in the Financial Services sector",
             "source_name": "Yahoo Finance NSE Market Data",
             "source_url": "https://finance.yahoo.com/quote/ICICIBANK.NS",
             "trust_tier": 1,
             "verified": true
           },
           {
-            "claim": "Primary verified news/catalyst factored into consensus.",
+            "claim": "Verified news factored into consensus.",
             "chunk_id": "icicibank-yfnews-1",
             "quote": "Asian Equities Traded in the US as American Depositary Receipts Edge Higher in Wednesday Trading",
             "source_name": "MT Newswires",
@@ -1171,16 +1171,16 @@
     ],
     "verified_citations": [
       {
-        "claim": "ICICIBANK.NS exhibits +19.88% 3-month return.",
+        "claim": "ICICIBANK.NS 3M return is +19.88%.",
         "chunk_id": "icicibank-mkt-1",
-        "quote": "ICICI Bank Limited (ICICIBANK.NS) last traded at INR 1665.30 in the Financial Services sector",
+        "quote": "ICICI Bank Limited (ICICIBANK.NS) traded at INR 1665.30 in the Financial Services sector",
         "source_name": "Yahoo Finance NSE Market Data",
         "source_url": "https://finance.yahoo.com/quote/ICICIBANK.NS",
         "trust_tier": 1,
         "verified": true
       },
       {
-        "claim": "ICICI Bank Limited fundamental profile anchors thesis.",
+        "claim": "ICICI Bank Limited catalyst anchors thesis.",
         "chunk_id": "icicibank-yfnews-4",
         "quote": "9 Big Funds Bought HDFC Bank Last Quarter, While 5 Sold",
         "source_name": "TIKR",
@@ -1189,7 +1189,7 @@
         "verified": true
       },
       {
-        "claim": "Trailing P/E valuation stands at 20.27x.",
+        "claim": "Trailing P/E stands at 20.27x.",
         "chunk_id": "icicibank-fund-1",
         "quote": "ICICI Bank Limited (ICICIBANK.NS) trades at a trailing P/E of 20.27x with a market capitalization of INR 1,196,812 crore",
         "source_name": "Yahoo Finance Fundamentals",
@@ -1198,7 +1198,7 @@
         "verified": true
       },
       {
-        "claim": "Primary verified news/catalyst factored into consensus.",
+        "claim": "Verified news factored into consensus.",
         "chunk_id": "icicibank-yfnews-1",
         "quote": "Asian Equities Traded in the US as American Depositary Receipts Edge Higher in Wednesday Trading",
         "source_name": "MT Newswires",
@@ -1218,9 +1218,9 @@
         "source_name": "Yahoo Finance NSE Market Data",
         "source_url": "https://finance.yahoo.com/quote/ICICIBANK.NS",
         "trust_tier": 1,
-        "title": "ICICIBANK.NS Live NSE 3M Price & Volatility",
-        "content": "ICICI Bank Limited (ICICIBANK.NS) last traded at INR 1665.30 in the Financial Services sector. 1-month return is +5.99%, 3-month return is +19.88%, and annualized 3-month realized volatility is 27.61%. 52-week range is INR 1187.60 to INR 1685.10.",
-        "published_at": "2026-12-09T16:21:23.970526+00:00",
+        "title": "ICICIBANK.NS 3M Price & Volatility Summary",
+        "content": "ICICI Bank Limited (ICICIBANK.NS) traded at INR 1665.30 in the Financial Services sector. 1-month return is +5.99%, 3-month return is +19.88%, and annualized 3-month realized volatility is 27.61%. 52-week range is INR 1187.60 to INR 1685.10.",
+        "published_at": "2026-12-09T16:54:15.517135+00:00",
         "corroborated": false
       },
       {
@@ -1229,9 +1229,9 @@
         "source_name": "Yahoo Finance Fundamentals",
         "source_url": "https://finance.yahoo.com/quote/ICICIBANK.NS/key-statistics",
         "trust_tier": 1,
-        "title": "ICICIBANK.NS Key Valuation & Financial Ratios",
+        "title": "ICICIBANK.NS Valuation & Fundamentals",
         "content": "ICICI Bank Limited (ICICIBANK.NS) trades at a trailing P/E of 20.27x with a market capitalization of INR 1,196,812 crore. Return on equity is 16.49% and revenue growth is +15.80%.",
-        "published_at": "2026-12-09T16:21:23.970526+00:00",
+        "published_at": "2026-12-09T16:54:15.517135+00:00",
         "corroborated": false
       },
       {
@@ -1280,23 +1280,23 @@
       }
     ],
     "plain_brief": {
-      "en": "ICICI Bank Limited (ICICIBANK.NS) is at INR 1665.30. Our zero-trust desk assigns a 57.0% calibrated upside probability (Neutral / Hold Watch, Moderate Dissent). Educational paper research only — no returns are promised; markets involve risk.",
-      "hi": "ICICI Bank Limited (ICICIBANK.NS) का मूल्य INR 1665.30 है। हमारे मल्टी-एजेंट विश्लेषण के अनुसार संभावित सकारात्मक स्कोर 57.0% है (Neutral / Hold Watch, Moderate Dissent)। यह केवल शैक्षिक और पेपर पोर्टफोलियो शोध के लिए है — किसी रिटर्न की गारंटी नहीं है; निवेश में जोखिम है।",
-      "ml": "ICICI Bank Limited (ICICIBANK.NS) നിലവിൽ INR 1665.30 നിരക്കിലാണ്. ഞങ്ങളുടെ മൾട്ടി-ഏജന്റ് വിലയിരുത്തലിൽ 57.0% കാലിബ്രേറ്റഡ് സാധ്യത കാണുന്നു (Neutral / Hold Watch, Moderate Dissent). ഇത് വിദ്യാഭ്യാസപരമായ പേപ്പർ പോർട്ട്ഫോളിയോ ഗവേഷണത്തിന് മാത്രമാണ് — ലാഭം ഉറപ്പുനൽകുന്നില്ല; വിപണിയിൽ നഷ്ടസാധ്യതയുണ്ട്.",
-      "ta": "ICICI Bank Limited (ICICIBANK.NS) தற்போது INR 1665.30 விலையில் உள்ளது. எங்கள் பல-முகவர் ஆய்வில் 57.0% அளவீடு செய்யப்பட்ட வாய்ப்பு உள்ளது (Neutral / Hold Watch, Moderate Dissent). இது கல்வி மற்றும் காகித போர்ட்ஃபோலியோ ஆராய்ச்சிக்காக மட்டுமே — வருமானத்திற்கு எந்த உத்தரவாதமும் இல்லை; சந்தை அபாயம் உள்ளது."
+      "en": "ICICI Bank Limited (ICICIBANK.NS) is at INR 1665.30. Calibrated upside probability: 57.0% (Neutral / Hold Watch, Moderate Dissent). Educational paper research only — no returns promised.",
+      "hi": "ICICI Bank Limited (ICICIBANK.NS) का मूल्य INR 1665.30 है। संभावित सकारात्मक स्कोर 57.0% है (Neutral / Hold Watch, Moderate Dissent)। यह केवल शैक्षिक पेपर शोध है — रिटर्न की गारंटी नहीं है।",
+      "ml": "ICICI Bank Limited (ICICIBANK.NS) നിലവിൽ INR 1665.30 നിരക്കിലാണ്. 57.0% കാലിബ്രേറ്റഡ് സാധ്യത കാണുന്നു (Neutral / Hold Watch, Moderate Dissent). വിദ്യാഭ്യാസപരമായ പേപ്പർ ഗവേഷണം മാത്രം — ലാഭം ഉറപ്പില്ല.",
+      "ta": "ICICI Bank Limited (ICICIBANK.NS) தற்போது INR 1665.30 விலையில் உள்ளது. 57.0% அளவீடு செய்யப்பட்ட வாய்ப்பு உள்ளது (Neutral / Hold Watch, Moderate Dissent). கல்வி காகித ஆய்வு மட்டுமே — வருமான உத்தரவாதம் இல்லை."
     },
     "risk_disclosure": "Educational research and paper portfolio simulation only — NOT SEBI-registered investment advice. Markets carry capital risk; past returns do not guarantee future performance.",
     "telemetry": {
-      "firewall_ms": 0.43,
+      "firewall_ms": 0.45,
       "quant_ms": 0.01,
-      "llm_ms": 0.76,
-      "total_ms": 1.68,
+      "llm_ms": 0.67,
+      "total_ms": 1.51,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_inr": 0.0,
       "mode": "fallback",
       "model": "gemini-3.8-flash"
     },
-    "generated_at": "2026-12-09T16:21:24.657457+00:00"
+    "generated_at": "2026-12-09T16:54:15.631795+00:00"
   }
 ]

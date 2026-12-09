@@ -59,15 +59,28 @@ def _audit_turn_citations(
     return turn.model_copy(update={"citations": kept}), kept, dropped
 
 
+def _collect_unique(
+    kept: list[Citation],
+    verified: list[Citation],
+    seen: set[tuple[str, str]],
+) -> None:
+    """Append newly verified citations while preserving first-seen order."""
+    for cit in kept:
+        key = (cit.chunk_id, cit.quote)
+        if key not in seen:
+            seen.add(key)
+            verified.append(cit)
+
+
 def audit_citations(
     agent_turns: list[AgentTurn],
     clean_chunks: list[DocumentChunk],
 ) -> tuple[list[AgentTurn], list[Citation], int, float]:
     """Verify every agent citation against clean_chunks and drop unsourced claims."""
-    chunk_map: dict[str, DocumentChunk] = {c.chunk_id: c for c in clean_chunks}
+    chunk_map = {c.chunk_id: c for c in clean_chunks}
     audited_turns: list[AgentTurn] = []
-    verified_citations: list[Citation] = []
-    seen_keys: set[tuple[str, str]] = set()
+    verified: list[Citation] = []
+    seen: set[tuple[str, str]] = set()
     total_claims = 0
     dropped_claims = 0
 
@@ -76,12 +89,9 @@ def audit_citations(
         audited_turn, kept, dropped = _audit_turn_citations(turn, chunk_map)
         dropped_claims += dropped
         audited_turns.append(audited_turn)
-        for cit in kept:
-            key = (cit.chunk_id, cit.quote)
-            if key not in seen_keys:
-                seen_keys.add(key)
-                verified_citations.append(cit)
+        _collect_unique(kept, verified, seen)
 
-    verified_count = total_claims - dropped_claims
-    accuracy_pct = round((verified_count / total_claims) * 100.0, 2) if total_claims else 0.0
-    return audited_turns, verified_citations, dropped_claims, accuracy_pct
+    accuracy_pct = (
+        round(((total_claims - dropped_claims) / total_claims) * 100.0, 2) if total_claims else 0.0
+    )
+    return audited_turns, verified, dropped_claims, accuracy_pct
