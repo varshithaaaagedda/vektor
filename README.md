@@ -87,5 +87,4 @@ uvicorn backend.main:app --reload
 ## AI Tools Disclosure
 
 - **Google Gemini 3.8 Flash (`gemini-3.8-flash`)**: Multi-agent structured reasoning (`Bull`, `Bear`, `Forensic Skeptic`, `Judge`) and multilingual plain-language synthesis via the `google-genai` SDK.
-- **Antigravity IDE**: Backend engineering, zero-trust firewall & citation audit architecture, test verification, and artifact generation.
-- **Lovable**: Frontend UI prototyping and visual workspace design.
+- **Antigravity IDE**: Backend engineering, single-page frontend UI (`frontend/index.html`), zero-trust firewall & citation audit architecture, test verification, and artifact generation.

@@ -240,8 +240,15 @@ def test_gemini_schema_has_no_union_types():
 
 
 def test_live_feed_injection_and_api_endpoints():
-    """End-to-end FastAPI test: companies, research, feed injection presets, 2FA, Q&A, tearsheet."""
+    """End-to-end FastAPI test: frontend, companies, research, feed injection presets, 2FA, Q&A, tearsheet."""
     client = TestClient(main_mod.app)
+
+    # Single-page frontend served at /
+    r_home = client.get("/")
+    assert r_home.status_code == 200
+    assert "text/html" in r_home.headers.get("content-type", "")
+    assert "Vektor" in r_home.text
+    assert "/api/feed/inject" in r_home.text
 
     # Companies & Research
     r_comp = client.get("/api/companies")
@@ -253,6 +260,7 @@ def test_live_feed_injection_and_api_endpoints():
     base_data = r_res.json()
     assert base_data["citation_accuracy_pct"] == 100.0
     assert len(base_data["agent_turns"]) == 4
+    assert len(base_data["source_chunks"]) >= 1
 
     # 1. Poisoned doc injection -> blocked by firewall, probability unchanged
     r_poison = client.post(

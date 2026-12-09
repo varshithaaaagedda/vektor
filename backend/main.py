@@ -9,11 +9,12 @@ os.environ.setdefault("YF_CACHE_DIR", "/tmp")
 import re
 import secrets
 import uuid
+from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 
 from backend.agents import RISK_DISCLOSURE, run_research_pipeline
 from backend.market_data import (
@@ -155,6 +156,17 @@ def _build_injected_chunk(norm_ticker: str, req: FeedInjectRequest) -> Tuple[Doc
         content=req.content,
     )
     return chunk, "custom"
+
+
+FRONTEND_INDEX = Path(__file__).resolve().parent.parent / "frontend" / "index.html"
+
+
+@app.get("/", include_in_schema=False)
+def serve_frontend() -> FileResponse:
+    """Serve the single-page Vektor web application."""
+    if not FRONTEND_INDEX.is_file():
+        raise HTTPException(status_code=404, detail="frontend/index.html not found.")
+    return FileResponse(FRONTEND_INDEX, media_type="text/html")
 
 
 @app.get("/api/health")

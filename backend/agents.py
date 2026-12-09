@@ -457,6 +457,7 @@ def run_research_pipeline(
         citation_accuracy_pct=accuracy_pct,
         quarantined_items=quarantined_items,
         clean_chunks_count=len(clean_chunks),
+        source_chunks=clean_chunks,
         plain_brief=plain_brief,
         risk_disclosure=RISK_DISCLOSURE,
         telemetry=TelemetryBreakdown(

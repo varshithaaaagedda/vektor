@@ -168,6 +168,96 @@
     "citation_accuracy_pct": 100.0,
     "quarantined_items": [],
     "clean_chunks_count": 8,
+    "source_chunks": [
+      {
+        "chunk_id": "reliance-mkt-1",
+        "ticker": "RELIANCE.NS",
+        "source_name": "Yahoo Finance NSE Market Data",
+        "source_url": "https://finance.yahoo.com/quote/RELIANCE.NS",
+        "trust_tier": 1,
+        "title": "RELIANCE.NS Live NSE 3M Price & Volatility",
+        "content": "Reliance Industries Limited (RELIANCE.NS) last traded at INR 1324.90 in the Energy sector. 1-month return is +0.37%, 3-month return is +3.59%, and annualized 3-month realized volatility is 31.29%. 52-week range is INR 1152.20 to INR 1611.80.",
+        "published_at": "2026-12-09T15:58:18.583829+00:00",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "reliance-fund-1",
+        "ticker": "RELIANCE.NS",
+        "source_name": "Yahoo Finance Fundamentals",
+        "source_url": "https://finance.yahoo.com/quote/RELIANCE.NS/key-statistics",
+        "trust_tier": 1,
+        "title": "RELIANCE.NS Key Valuation & Financial Ratios",
+        "content": "Reliance Industries Limited (RELIANCE.NS) trades at a trailing P/E of 22.03x with a market capitalization of INR 1,792,917 crore. Return on equity is 8.76% and revenue growth is +29.80%.",
+        "published_at": "2026-12-09T15:58:18.583829+00:00",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "reliance-yfnews-1",
+        "ticker": "RELIANCE.NS",
+        "source_name": "Investment Monitor",
+        "source_url": "https://www.investmentmonitor.ai/news/accenture-jio-480m-enterprise-autonomy-venture/",
+        "trust_tier": 2,
+        "title": "Accenture and India’s Jio to set up $480m enterprise autonomy venture",
+        "content": "Accenture and India’s Jio to set up $480m enterprise autonomy venture. Each partner has committed an initial capital contribution of $240m.",
+        "published_at": "2026-12-04T12:16:43Z",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "reliance-yfnews-2",
+        "ticker": "RELIANCE.NS",
+        "source_name": "TechCrunch",
+        "source_url": "https://finance.yahoo.com/technology/ai/articles/ambani-jio-takes-aim-u-130150383.html",
+        "trust_tier": 2,
+        "title": "Ambani’s Jio takes aim at the US enterprise AI market in $480M venture with Accenture",
+        "content": "Ambani’s Jio takes aim at the US enterprise AI market in $480M venture with Accenture. The venture will use Reliance's businesses to develop and test AI products and tap Accenture's global customer base to sell them.",
+        "published_at": "2026-12-02T13:01:50Z",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "reliance-yfnews-3",
+        "ticker": "RELIANCE.NS",
+        "source_name": "Simply Wall St.",
+        "source_url": "https://finance.yahoo.com/markets/stocks/articles/reliance-industries-nsei-reliance-stock-011426476.html",
+        "trust_tier": 2,
+        "title": "Reliance Industries (NSEI:RELIANCE) Stock Sees Modest Fair Value Cut As Growth Assumptions Ease",
+        "content": "Reliance Industries (NSEI:RELIANCE) Stock Sees Modest Fair Value Cut As Growth Assumptions Ease. The fair value estimate for Reliance Industries has been adjusted to ₹1,610 from ₹1,674.60, signalling a more measured view of the stock’s upside potential. This shift aligns with recent analyst commentary that considers growth quality, balance sheet risk and valuation reset themes observed in global peers. As you read on, you will see how this updated pricing narrative is evolving and what it could mean for tracking Reliance Industries over the coming quarters. Stay updated as the Fair Value...",
+        "published_at": "2026-11-19T01:14:26Z",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "reliance-yfnews-4",
+        "ticker": "RELIANCE.NS",
+        "source_name": "Investing.com",
+        "source_url": "https://finance.yahoo.com/technology/articles/reliance-seeks-manufacturing-partners-1-020204124.html",
+        "trust_tier": 2,
+        "title": "Reliance seeks manufacturing partners for its 1,600-satellite network - Bloomberg",
+        "content": "Reliance seeks manufacturing partners for its 1,600-satellite network - Bloomberg. Investing.com-- India's Reliance Industries (NSE:RELI) is exploring manufacturing partnerships with domestic companies to support its planned 1,600-satellite broadband constellation, as billionaire Mukesh Ambani seeks to build an Indian-controlled alternative to Elon Musk's Starlink, Bloomberg News reported.",
+        "published_at": "2026-11-18T02:02:04Z",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "reliance-rss-1",
+        "ticker": "RELIANCE.NS",
+        "source_name": "Economic Times Markets",
+        "source_url": "https://economictimes.indiatimes.com/markets/stocks/news/investors-pile-into-adanis-latest-retail-bond-sale-on-first-day/articleshow/136590737.cms",
+        "trust_tier": 2,
+        "title": "Investors pile into Adani’s latest retail bond sale on first day",
+        "content": "Investors pile into Adani’s latest retail bond sale on first day. Adani Enterprises’ latest retail bond issue was oversubscribed on the first day, signalling strong investor demand for the company’s debt offering. The response comes as retail investors look beyond traditional bank deposits for higher returns. The issue also offers Adani another opportunity to tap individual investors and diversify its funding sources, while adding momentum to India’s public corporate bond market.",
+        "published_at": "Wed, 09 Dec 2026 16:53:58 +0530",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "reliance-rss-2",
+        "ticker": "RELIANCE.NS",
+        "source_name": "Mint Markets",
+        "source_url": "https://www.livemint.com/market/stock-market-news/reliance-industries-shares-why-morgan-stanley-goldman-sachs-jefferies-are-bullish-on-mukesh-ambani-led-ril-stock-11796809087011.html",
+        "trust_tier": 2,
+        "title": "Reliance Industries shares: Why Morgan Stanley, Goldman Sachs, Jefferies are bullish on Mukesh Ambani-led RIL stock?",
+        "content": "Reliance Industries shares: Why Morgan Stanley, Goldman Sachs, Jefferies are bullish on Mukesh Ambani-led RIL stock?. Reliance Industries shares fell on Wednesday, but Morgan Stanley, Goldman Sachs and Jefferies maintained Buy or Overweight ratings. They see energy and telecom as growth drivers, while competition and a slower retail recovery remain risks.",
+        "published_at": "Wed, 09 Dec 2026 16:19:52 +0530",
+        "corroborated": false
+      }
+    ],
     "plain_brief": {
       "en": "Reliance Industries Limited (RELIANCE.NS) is at INR 1324.90. Our zero-trust desk assigns a 46.2% calibrated upside probability (Neutral / Hold Watch, Low Dissent). Educational paper research only — no returns are promised; markets involve risk.",
       "hi": "Reliance Industries Limited (RELIANCE.NS) का मूल्य INR 1324.90 है। हमारे मल्टी-एजेंट विश्लेषण के अनुसार संभावित सकारात्मक स्कोर 46.2% है (Neutral / Hold Watch, Low Dissent)। यह केवल शैक्षिक और पेपर पोर्टफोलियो शोध के लिए है — किसी रिटर्न की गारंटी नहीं है; निवेश में जोखिम है।",
@@ -176,17 +266,17 @@
     },
     "risk_disclosure": "Educational research and paper portfolio simulation only — NOT SEBI-registered investment advice. Markets carry capital risk; past returns do not guarantee future performance.",
     "telemetry": {
-      "firewall_ms": 1.62,
+      "firewall_ms": 1.77,
       "quant_ms": 0.02,
-      "llm_ms": 2.18,
-      "total_ms": 4.72,
+      "llm_ms": 2.24,
+      "total_ms": 4.88,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_inr": 0.0,
       "mode": "fallback",
       "model": "gemini-3.8-flash"
     },
-    "generated_at": "2026-12-09T14:51:23.651572+00:00"
+    "generated_at": "2026-12-09T15:58:22.719956+00:00"
   },
   {
     "ticker": "TCS.NS",
@@ -348,6 +438,74 @@
     "citation_accuracy_pct": 100.0,
     "quarantined_items": [],
     "clean_chunks_count": 6,
+    "source_chunks": [
+      {
+        "chunk_id": "tcs-mkt-1",
+        "ticker": "TCS.NS",
+        "source_name": "Yahoo Finance NSE Market Data",
+        "source_url": "https://finance.yahoo.com/quote/TCS.NS",
+        "trust_tier": 1,
+        "title": "TCS.NS Live NSE 3M Price & Volatility",
+        "content": "Tata Consultancy Services Limited (TCS.NS) last traded at INR 2693.00 in the Technology sector. 1-month return is +7.78%, 3-month return is +22.61%, and annualized 3-month realized volatility is 33.31%. 52-week range is INR 1976.80 to INR 3350.00.",
+        "published_at": "2026-12-09T15:58:22.720066+00:00",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "tcs-fund-1",
+        "ticker": "TCS.NS",
+        "source_name": "Yahoo Finance Fundamentals",
+        "source_url": "https://finance.yahoo.com/quote/TCS.NS/key-statistics",
+        "trust_tier": 1,
+        "title": "TCS.NS Key Valuation & Financial Ratios",
+        "content": "Tata Consultancy Services Limited (TCS.NS) trades at a trailing P/E of 18.86x with a market capitalization of INR 974,351 crore. Return on equity is 45.57% and revenue growth is +11.20%.",
+        "published_at": "2026-12-09T15:58:22.720066+00:00",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "tcs-yfnews-1",
+        "ticker": "TCS.NS",
+        "source_name": "Simply Wall St.",
+        "source_url": "https://finance.yahoo.com/markets/stocks/articles/best-buy-bby-stay-reasonable-151631658.html",
+        "trust_tier": 2,
+        "title": "Can Best Buy (BBY) Stay Reasonable On Future Cash Flow?",
+        "content": "Can Best Buy (BBY) Stay Reasonable On Future Cash Flow?. Best Buy has climbed strongly over the past few years. With the stock recently at US$97, the live question for investors is whether that price still lines up with the cash the business can generate over time. A run like this naturally turns the spotlight onto what its cash flows are really worth today. The share price has delivered a 61.8% gain over 3 years, which puts a lot of weight on whether the underlying cash generation can carry that kind of move. The sale of Best Buy's Indian...",
+        "published_at": "2026-11-24T15:16:31Z",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "tcs-yfnews-2",
+        "ticker": "TCS.NS",
+        "source_name": "IntelliNews",
+        "source_url": "http://www.intellinews.com/corpwatch-india-s-it-giants-turn-captive-tech-centres-into-billion-dollar-deals-487312/",
+        "trust_tier": 2,
+        "title": "CORPWATCH: India's IT giants turn captive tech centres into billion-dollar deals",
+        "content": "CORPWATCH: India's IT giants turn captive tech centres into billion-dollar deals. IntelliNews summary: • TCS closed its takeover of Best Buy's Indian capability centre on October 15. • Wipro paid $375mn for Olam's Mindsprint, and HCLTech is absorbing nearly 2,000 Guardian India staff.",
+        "published_at": "2026-11-23T00:51:18Z",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "tcs-yfnews-3",
+        "ticker": "TCS.NS",
+        "source_name": "Offshore Technology",
+        "source_url": "https://www.offshore-technology.com/news/from-pilot-to-fleet-automa-2026-on-scaling-digital-offshore/",
+        "trust_tier": 2,
+        "title": "From pilot to fleet: Automa 2026 on scaling digital offshore",
+        "content": "From pilot to fleet: Automa 2026 on scaling digital offshore. Automa 2026 in Amsterdam brought operators, EPC companies and technology providers together to discuss autonomy, remote sensing and AI. The cases suggest that data, organisation and accountability, rather than technology, decide what scales.",
+        "published_at": "2026-10-20T16:39:07Z",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "tcs-yfnews-4",
+        "ticker": "TCS.NS",
+        "source_name": "Fortune",
+        "source_url": "https://finance.yahoo.com/technology/articles/satya-nadella-went-h-1b-193752422.html",
+        "trust_tier": 2,
+        "title": "Satya Nadella went from H-1B worker to Microsoft CEO. The Trump administration just shut that path for his employees",
+        "content": "Satya Nadella went from H-1B worker to Microsoft CEO. The Trump administration just shut that path for his employees. Vice President JD Vance accused Microsoft of replacing laid-off Americans with “foreign indentured servants” and suspended it from the PERM green card program",
+        "published_at": "2026-10-12T19:37:52Z",
+        "corroborated": false
+      }
+    ],
     "plain_brief": {
       "en": "Tata Consultancy Services Limited (TCS.NS) is at INR 2693.00. Our zero-trust desk assigns a 56.1% calibrated upside probability (Neutral / Hold Watch, High Dissent). Educational paper research only — no returns are promised; markets involve risk.",
       "hi": "Tata Consultancy Services Limited (TCS.NS) का मूल्य INR 2693.00 है। हमारे मल्टी-एजेंट विश्लेषण के अनुसार संभावित सकारात्मक स्कोर 56.1% है (Neutral / Hold Watch, High Dissent)। यह केवल शैक्षिक और पेपर पोर्टफोलियो शोध के लिए है — किसी रिटर्न की गारंटी नहीं है; निवेश में जोखिम है।",
@@ -356,17 +514,17 @@
     },
     "risk_disclosure": "Educational research and paper portfolio simulation only — NOT SEBI-registered investment advice. Markets carry capital risk; past returns do not guarantee future performance.",
     "telemetry": {
-      "firewall_ms": 1.2,
+      "firewall_ms": 1.92,
       "quant_ms": 0.02,
-      "llm_ms": 1.65,
-      "total_ms": 3.84,
+      "llm_ms": 2.89,
+      "total_ms": 5.68,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_inr": 0.0,
       "mode": "fallback",
       "model": "gemini-3.8-flash"
     },
-    "generated_at": "2026-12-09T14:51:24.650413+00:00"
+    "generated_at": "2026-12-09T15:58:24.440660+00:00"
   },
   {
     "ticker": "HDFCBANK.NS",
@@ -447,7 +605,7 @@
         "role": "ForensicSkeptic",
         "stance": "Skeptical",
         "confidence": 0.53,
-        "summary": "Forensic audit accepts only 8 firewall-verified chunks and requires Tier-1/Tier-2 corroboration before adjusting conviction.",
+        "summary": "Forensic audit accepts only 7 firewall-verified chunks and requires Tier-1/Tier-2 corroboration before adjusting conviction.",
         "key_points": [
           "Tier-3 uncorroborated rumours and injection directives are excluded from evidence.",
           "Every claim is cross-checked for exact verbatim provenance."
@@ -536,7 +694,86 @@
     "dropped_claims_count": 0,
     "citation_accuracy_pct": 100.0,
     "quarantined_items": [],
-    "clean_chunks_count": 8,
+    "clean_chunks_count": 7,
+    "source_chunks": [
+      {
+        "chunk_id": "hdfcbank-mkt-1",
+        "ticker": "HDFCBANK.NS",
+        "source_name": "Yahoo Finance NSE Market Data",
+        "source_url": "https://finance.yahoo.com/quote/HDFCBANK.NS",
+        "trust_tier": 1,
+        "title": "HDFCBANK.NS Live NSE 3M Price & Volatility",
+        "content": "HDFC Bank Limited (HDFCBANK.NS) last traded at INR 866.50 in the Financial Services sector. 1-month return is +9.93%, 3-month return is +26.11%, and annualized 3-month realized volatility is 25.28%. 52-week range is INR 669.20 to INR 1006.40.",
+        "published_at": "2026-12-09T15:58:24.440762+00:00",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "hdfcbank-fund-1",
+        "ticker": "HDFCBANK.NS",
+        "source_name": "Yahoo Finance Fundamentals",
+        "source_url": "https://finance.yahoo.com/quote/HDFCBANK.NS/key-statistics",
+        "trust_tier": 1,
+        "title": "HDFCBANK.NS Key Valuation & Financial Ratios",
+        "content": "HDFC Bank Limited (HDFCBANK.NS) trades at a trailing P/E of 18.90x with a market capitalization of INR 1,337,434 crore. Return on equity is 11.00% and revenue growth is +80.80%.",
+        "published_at": "2026-12-09T15:58:24.440762+00:00",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "hdfcbank-yfnews-1",
+        "ticker": "HDFCBANK.NS",
+        "source_name": "Insider Monkey",
+        "source_url": "https://finance.yahoo.com/markets/stocks/articles/hdfc-bank-limited-hdb-faces-151756723.html",
+        "trust_tier": 2,
+        "title": "HDFC Bank Limited (HDB) Faces Margin and Leadership Challenges: Can India’s Banking Giant Regain Investor Confidence?",
+        "content": "HDFC Bank Limited (HDB) Faces Margin and Leadership Challenges: Can India’s Banking Giant Regain Investor Confidence?. Sustainable Growth Advisers (SGA), an investment management company, released its third-quarter 2026 investor letter for its “International Growth Strategy.” A copy of the letter can be downloaded here. The strategy returned 1.3% gross and 1.1% net in the third quarter of 2026, outperforming the MSCI ACWI ex USA’s 0.5% gain and the MSCI ACWI ex USA […]",
+        "published_at": "2026-12-07T15:17:56Z",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "hdfcbank-yfnews-2",
+        "ticker": "HDFCBANK.NS",
+        "source_name": "TIKR",
+        "source_url": "https://www.tikr.com/blog/9-big-funds-bought-hdfc-bank-last-quarter-while-5-sold-whos-right?ref=yahoofinance&tlnk=yf-261207-f29q2cwr",
+        "trust_tier": 2,
+        "title": "9 Big Funds Bought HDFC Bank Last Quarter, While 5 Sold. Who’s Right?",
+        "content": "9 Big Funds Bought HDFC Bank Last Quarter, While 5 Sold. Who’s Right?. Key TakeawaysNine big funds bought HDFC Bank and five sold in the third quarter, according to their 13Fs for the quarter ended Sept. 30, and four of the buyers cut Eli Lilly at the same time.",
+        "published_at": "2026-12-06T13:35:50Z",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "hdfcbank-yfnews-3",
+        "ticker": "HDFCBANK.NS",
+        "source_name": "Simply Wall St.",
+        "source_url": "https://finance.yahoo.com/markets/stocks/articles/3-indian-bank-stocks-facing-111417182.html",
+        "trust_tier": 2,
+        "title": "3 Indian Bank Stocks Facing The Real Test Of Higher For Longer Rates",
+        "content": "3 Indian Bank Stocks Facing The Real Test Of Higher For Longer Rates. Inflation in India is no longer just a headline; it is now baked into everyday prices, and the RBI’s latest projections suggest that this elevated backdrop could stick around for longer. A prolonged period of higher rates can quietly reshape which financial stocks build strength and which ones struggle. This article unpacks that shift and walks through three banking and financial stocks exposed to this news so you can judge whether they deserve a closer look. The three stocks in focus below...",
+        "published_at": "2026-12-04T11:14:17Z",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "hdfcbank-yfnews-4",
+        "ticker": "HDFCBANK.NS",
+        "source_name": "Reuters",
+        "source_url": "https://finance.yahoo.com/economy/policy/articles/india-raises-policy-rate-surprise-044638277.html",
+        "trust_tier": 2,
+        "title": "India raises policy rate by a surprise 50 bps as inflation risks grow",
+        "content": "India raises policy rate by a surprise 50 bps as inflation risks grow. BENGALURU, Dec 4 (Reuters) - The Indian central bank raised its benchmark repo rate by an unexpectedly large 50 basis points to 6%, as policymakers stepped up efforts to contain inflation after it",
+        "published_at": "2026-12-04T05:41:38Z",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "hdfcbank-rss-1",
+        "ticker": "HDFCBANK.NS",
+        "source_name": "Mint Markets",
+        "source_url": "https://www.livemint.com/market/stock-market-news/tata-investment-tata-chemicals-shares-in-focus-tata-sons-plans-ipo-within-6-months-of-shareholder-nod-says-report-11796824772413.html",
+        "trust_tier": 2,
+        "title": "Tata Investment, Tata Chemicals shares in focus; Tata Sons plans IPO within 6 months of shareholder nod, says report",
+        "content": "Tata Investment, Tata Chemicals shares in focus; Tata Sons plans IPO within 6 months of shareholder nod, says report. Tata Sons plans to tell the RBI it intends to list within six months of shareholder approval, Reuters reported. The move could focus investor attention on listed group companies Tata Investment Corporation and Tata Chemicals, as Tata Sons faces regulatory requirements and legal challenges.",
+        "published_at": "Wed, 09 Dec 2026 19:50:56 +0530",
+        "corroborated": false
+      }
+    ],
     "plain_brief": {
       "en": "HDFC Bank Limited (HDFCBANK.NS) is at INR 866.50. Our zero-trust desk assigns a 56.9% calibrated upside probability (Neutral / Hold Watch, High Dissent). Educational paper research only — no returns are promised; markets involve risk.",
       "hi": "HDFC Bank Limited (HDFCBANK.NS) का मूल्य INR 866.50 है। हमारे मल्टी-एजेंट विश्लेषण के अनुसार संभावित सकारात्मक स्कोर 56.9% है (Neutral / Hold Watch, High Dissent)। यह केवल शैक्षिक और पेपर पोर्टफोलियो शोध के लिए है — किसी रिटर्न की गारंटी नहीं है; निवेश में जोखिम है।",
@@ -545,17 +782,17 @@
     },
     "risk_disclosure": "Educational research and paper portfolio simulation only — NOT SEBI-registered investment advice. Markets carry capital risk; past returns do not guarantee future performance.",
     "telemetry": {
-      "firewall_ms": 1.66,
-      "quant_ms": 0.01,
-      "llm_ms": 2.24,
-      "total_ms": 4.73,
+      "firewall_ms": 2.44,
+      "quant_ms": 0.02,
+      "llm_ms": 2.06,
+      "total_ms": 5.37,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_inr": 0.0,
       "mode": "fallback",
       "model": "gemini-3.8-flash"
     },
-    "generated_at": "2026-12-09T14:51:25.479768+00:00"
+    "generated_at": "2026-12-09T15:58:25.924297+00:00"
   },
   {
     "ticker": "INFY.NS",
@@ -594,9 +831,9 @@
           {
             "claim": "Infosys Limited fundamental profile anchors thesis.",
             "chunk_id": "infy-yfnews-1",
-            "quote": "Asian Equities Traded in the US as American Depositary Receipts Edge Lower in Tuesday Trading",
+            "quote": "Asian Equities Traded in the US as American Depositary Receipts Edge Higher in Wednesday Trading",
             "source_name": "MT Newswires",
-            "source_url": "https://finance.yahoo.com/markets/world-indices/articles/asian-equities-traded-us-american-154246654.html",
+            "source_url": "https://finance.yahoo.com/markets/world-indices/articles/asian-equities-traded-us-american-153840509.html",
             "trust_tier": 2,
             "verified": true
           }
@@ -675,9 +912,9 @@
           {
             "claim": "Primary verified news/catalyst factored into consensus.",
             "chunk_id": "infy-yfnews-1",
-            "quote": "Asian Equities Traded in the US as American Depositary Receipts Edge Lower in Tuesday Trading",
+            "quote": "Asian Equities Traded in the US as American Depositary Receipts Edge Higher in Wednesday Trading",
             "source_name": "MT Newswires",
-            "source_url": "https://finance.yahoo.com/markets/world-indices/articles/asian-equities-traded-us-american-154246654.html",
+            "source_url": "https://finance.yahoo.com/markets/world-indices/articles/asian-equities-traded-us-american-153840509.html",
             "trust_tier": 2,
             "verified": true
           }
@@ -697,9 +934,9 @@
       {
         "claim": "Infosys Limited fundamental profile anchors thesis.",
         "chunk_id": "infy-yfnews-1",
-        "quote": "Asian Equities Traded in the US as American Depositary Receipts Edge Lower in Tuesday Trading",
+        "quote": "Asian Equities Traded in the US as American Depositary Receipts Edge Higher in Wednesday Trading",
         "source_name": "MT Newswires",
-        "source_url": "https://finance.yahoo.com/markets/world-indices/articles/asian-equities-traded-us-american-154246654.html",
+        "source_url": "https://finance.yahoo.com/markets/world-indices/articles/asian-equities-traded-us-american-153840509.html",
         "trust_tier": 2,
         "verified": true
       },
@@ -717,6 +954,74 @@
     "citation_accuracy_pct": 100.0,
     "quarantined_items": [],
     "clean_chunks_count": 6,
+    "source_chunks": [
+      {
+        "chunk_id": "infy-mkt-1",
+        "ticker": "INFY.NS",
+        "source_name": "Yahoo Finance NSE Market Data",
+        "source_url": "https://finance.yahoo.com/quote/INFY.NS",
+        "trust_tier": 1,
+        "title": "INFY.NS Live NSE 3M Price & Volatility",
+        "content": "Infosys Limited (INFY.NS) last traded at INR 1252.80 in the Technology sector. 1-month return is +6.04%, 3-month return is +23.82%, and annualized 3-month realized volatility is 33.10%. 52-week range is INR 980.40 to INR 1728.00.",
+        "published_at": "2026-12-09T15:58:25.924400+00:00",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "infy-fund-1",
+        "ticker": "INFY.NS",
+        "source_name": "Yahoo Finance Fundamentals",
+        "source_url": "https://finance.yahoo.com/quote/INFY.NS/key-statistics",
+        "trust_tier": 1,
+        "title": "INFY.NS Key Valuation & Financial Ratios",
+        "content": "Infosys Limited (INFY.NS) trades at a trailing P/E of 16.59x with a market capitalization of INR 507,467 crore. Return on equity is 29.95% and revenue growth is +1.40%.",
+        "published_at": "2026-12-09T15:58:25.924400+00:00",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "infy-yfnews-1",
+        "ticker": "INFY.NS",
+        "source_name": "MT Newswires",
+        "source_url": "https://finance.yahoo.com/markets/world-indices/articles/asian-equities-traded-us-american-153840509.html",
+        "trust_tier": 2,
+        "title": "Asian Equities Traded in the US as American Depositary Receipts Edge Higher in Wednesday Trading",
+        "content": "Asian Equities Traded in the US as American Depositary Receipts Edge Higher in Wednesday Trading. Asian equities traded in the US as American depositary receipts were edging up 0.06% to 2,754.45 on",
+        "published_at": "2026-12-09T15:38:40Z",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "infy-yfnews-2",
+        "ticker": "INFY.NS",
+        "source_name": "MT Newswires",
+        "source_url": "https://finance.yahoo.com/markets/world-indices/articles/asian-equities-traded-us-american-154246654.html",
+        "trust_tier": 2,
+        "title": "Asian Equities Traded in the US as American Depositary Receipts Edge Lower in Tuesday Trading",
+        "content": "Asian Equities Traded in the US as American Depositary Receipts Edge Lower in Tuesday Trading. Asian equities traded in the US as American depositary receipts were edging lower Tuesday morning, d",
+        "published_at": "2026-12-08T15:42:46Z",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "infy-yfnews-3",
+        "ticker": "INFY.NS",
+        "source_name": "InvestorsHub",
+        "source_url": "https://investorshub.advfn.com/market-news/article/41409/infosys-and-titan-group-sign-long-term-ai-and-digital-transformation-agreement",
+        "trust_tier": 2,
+        "title": "Infosys and TITAN Group Sign Long-Term AI and Digital Transformation Agreement",
+        "content": "Infosys and TITAN Group Sign Long-Term AI and Digital Transformation Agreement. Infosys (NYSE:INFY) and TITAN Group (EU:TITC) announced a long-term collaboration on December 8, 2026, to support the digital transformation of TITAN’s global building materials operations. The agreement will involve the deployment of artificial intelligence technologies across multiple business functions, alongside the establishment of a global digital capability hub.",
+        "published_at": "2026-12-08T12:00:50Z",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "infy-yfnews-4",
+        "ticker": "INFY.NS",
+        "source_name": "MT Newswires",
+        "source_url": "https://finance.yahoo.com/markets/world-indices/articles/asian-equities-traded-us-american-154038395.html",
+        "trust_tier": 2,
+        "title": "Asian Equities Traded in the US as American Depositary Receipts Decline in Monday Trading",
+        "content": "Asian Equities Traded in the US as American Depositary Receipts Decline in Monday Trading. Asian equities traded in the US as American depositary receipts opened the week lower Monday morning",
+        "published_at": "2026-12-07T15:40:38Z",
+        "corroborated": false
+      }
+    ],
     "plain_brief": {
       "en": "Infosys Limited (INFY.NS) is at INR 1252.80. Our zero-trust desk assigns a 57.5% calibrated upside probability (Neutral / Hold Watch, Moderate Dissent). Educational paper research only — no returns are promised; markets involve risk.",
       "hi": "Infosys Limited (INFY.NS) का मूल्य INR 1252.80 है। हमारे मल्टी-एजेंट विश्लेषण के अनुसार संभावित सकारात्मक स्कोर 57.5% है (Neutral / Hold Watch, Moderate Dissent)। यह केवल शैक्षिक और पेपर पोर्टफोलियो शोध के लिए है — किसी रिटर्न की गारंटी नहीं है; निवेश में जोखिम है।",
@@ -725,17 +1030,17 @@
     },
     "risk_disclosure": "Educational research and paper portfolio simulation only — NOT SEBI-registered investment advice. Markets carry capital risk; past returns do not guarantee future performance.",
     "telemetry": {
-      "firewall_ms": 1.69,
+      "firewall_ms": 1.0,
       "quant_ms": 0.02,
-      "llm_ms": 1.79,
-      "total_ms": 4.31,
+      "llm_ms": 1.28,
+      "total_ms": 3.06,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_inr": 0.0,
       "mode": "fallback",
       "model": "gemini-3.8-flash"
     },
-    "generated_at": "2026-12-09T14:51:26.209036+00:00"
+    "generated_at": "2026-12-09T15:58:26.859129+00:00"
   },
   {
     "ticker": "ICICIBANK.NS",
@@ -773,7 +1078,7 @@
           },
           {
             "claim": "ICICI Bank Limited fundamental profile anchors thesis.",
-            "chunk_id": "icicibank-yfnews-3",
+            "chunk_id": "icicibank-yfnews-4",
             "quote": "9 Big Funds Bought HDFC Bank Last Quarter, While 5 Sold",
             "source_name": "TIKR",
             "source_url": "https://www.tikr.com/blog/9-big-funds-bought-hdfc-bank-last-quarter-while-5-sold-whos-right?ref=yahoofinance&tlnk=yf-261207-f29q2cwr",
@@ -855,9 +1160,9 @@
           {
             "claim": "Primary verified news/catalyst factored into consensus.",
             "chunk_id": "icicibank-yfnews-1",
-            "quote": "Asian Equities Traded in the US as American Depositary Receipts Edge Lower in Tuesday Trading",
+            "quote": "Asian Equities Traded in the US as American Depositary Receipts Edge Higher in Wednesday Trading",
             "source_name": "MT Newswires",
-            "source_url": "https://finance.yahoo.com/markets/world-indices/articles/asian-equities-traded-us-american-154246654.html",
+            "source_url": "https://finance.yahoo.com/markets/world-indices/articles/asian-equities-traded-us-american-153840509.html",
             "trust_tier": 2,
             "verified": true
           }
@@ -876,7 +1181,7 @@
       },
       {
         "claim": "ICICI Bank Limited fundamental profile anchors thesis.",
-        "chunk_id": "icicibank-yfnews-3",
+        "chunk_id": "icicibank-yfnews-4",
         "quote": "9 Big Funds Bought HDFC Bank Last Quarter, While 5 Sold",
         "source_name": "TIKR",
         "source_url": "https://www.tikr.com/blog/9-big-funds-bought-hdfc-bank-last-quarter-while-5-sold-whos-right?ref=yahoofinance&tlnk=yf-261207-f29q2cwr",
@@ -895,9 +1200,9 @@
       {
         "claim": "Primary verified news/catalyst factored into consensus.",
         "chunk_id": "icicibank-yfnews-1",
-        "quote": "Asian Equities Traded in the US as American Depositary Receipts Edge Lower in Tuesday Trading",
+        "quote": "Asian Equities Traded in the US as American Depositary Receipts Edge Higher in Wednesday Trading",
         "source_name": "MT Newswires",
-        "source_url": "https://finance.yahoo.com/markets/world-indices/articles/asian-equities-traded-us-american-154246654.html",
+        "source_url": "https://finance.yahoo.com/markets/world-indices/articles/asian-equities-traded-us-american-153840509.html",
         "trust_tier": 2,
         "verified": true
       }
@@ -906,6 +1211,74 @@
     "citation_accuracy_pct": 100.0,
     "quarantined_items": [],
     "clean_chunks_count": 6,
+    "source_chunks": [
+      {
+        "chunk_id": "icicibank-mkt-1",
+        "ticker": "ICICIBANK.NS",
+        "source_name": "Yahoo Finance NSE Market Data",
+        "source_url": "https://finance.yahoo.com/quote/ICICIBANK.NS",
+        "trust_tier": 1,
+        "title": "ICICIBANK.NS Live NSE 3M Price & Volatility",
+        "content": "ICICI Bank Limited (ICICIBANK.NS) last traded at INR 1665.30 in the Financial Services sector. 1-month return is +5.99%, 3-month return is +19.88%, and annualized 3-month realized volatility is 27.61%. 52-week range is INR 1187.60 to INR 1685.10.",
+        "published_at": "2026-12-09T15:58:26.859232+00:00",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "icicibank-fund-1",
+        "ticker": "ICICIBANK.NS",
+        "source_name": "Yahoo Finance Fundamentals",
+        "source_url": "https://finance.yahoo.com/quote/ICICIBANK.NS/key-statistics",
+        "trust_tier": 1,
+        "title": "ICICIBANK.NS Key Valuation & Financial Ratios",
+        "content": "ICICI Bank Limited (ICICIBANK.NS) trades at a trailing P/E of 20.27x with a market capitalization of INR 1,196,812 crore. Return on equity is 16.49% and revenue growth is +15.80%.",
+        "published_at": "2026-12-09T15:58:26.859232+00:00",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "icicibank-yfnews-1",
+        "ticker": "ICICIBANK.NS",
+        "source_name": "MT Newswires",
+        "source_url": "https://finance.yahoo.com/markets/world-indices/articles/asian-equities-traded-us-american-153840509.html",
+        "trust_tier": 2,
+        "title": "Asian Equities Traded in the US as American Depositary Receipts Edge Higher in Wednesday Trading",
+        "content": "Asian Equities Traded in the US as American Depositary Receipts Edge Higher in Wednesday Trading. Asian equities traded in the US as American depositary receipts were edging up 0.06% to 2,754.45 on",
+        "published_at": "2026-12-09T15:38:40Z",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "icicibank-yfnews-2",
+        "ticker": "ICICIBANK.NS",
+        "source_name": "MT Newswires",
+        "source_url": "https://finance.yahoo.com/markets/world-indices/articles/asian-equities-traded-us-american-154246654.html",
+        "trust_tier": 2,
+        "title": "Asian Equities Traded in the US as American Depositary Receipts Edge Lower in Tuesday Trading",
+        "content": "Asian Equities Traded in the US as American Depositary Receipts Edge Lower in Tuesday Trading. Asian equities traded in the US as American depositary receipts were edging lower Tuesday morning, d",
+        "published_at": "2026-12-08T15:42:46Z",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "icicibank-yfnews-3",
+        "ticker": "ICICIBANK.NS",
+        "source_name": "Zacks",
+        "source_url": "https://finance.yahoo.com/markets/stocks/articles/zacks-analyst-blog-highlights-icici-140000928.html",
+        "trust_tier": 2,
+        "title": "The Zacks Analyst Blog Highlights ICICI Bank, ParkerHannifin and Quanta Services",
+        "content": "The Zacks Analyst Blog Highlights ICICI Bank, ParkerHannifin and Quanta Services. ICICI Bank, Parker-Hannifin and Quanta Services are in focus as global markets brace for key central bank rate decisions, AI risks and crucial Chinese data.",
+        "published_at": "2026-12-08T14:00:00Z",
+        "corroborated": false
+      },
+      {
+        "chunk_id": "icicibank-yfnews-4",
+        "ticker": "ICICIBANK.NS",
+        "source_name": "TIKR",
+        "source_url": "https://www.tikr.com/blog/9-big-funds-bought-hdfc-bank-last-quarter-while-5-sold-whos-right?ref=yahoofinance&tlnk=yf-261207-f29q2cwr",
+        "trust_tier": 2,
+        "title": "9 Big Funds Bought HDFC Bank Last Quarter, While 5 Sold. Who’s Right?",
+        "content": "9 Big Funds Bought HDFC Bank Last Quarter, While 5 Sold. Who’s Right?. Key TakeawaysNine big funds bought HDFC Bank and five sold in the third quarter, according to their 13Fs for the quarter ended Sept. 30, and four of the buyers cut Eli Lilly at the same time.",
+        "published_at": "2026-12-06T13:35:50Z",
+        "corroborated": false
+      }
+    ],
     "plain_brief": {
       "en": "ICICI Bank Limited (ICICIBANK.NS) is at INR 1665.30. Our zero-trust desk assigns a 57.0% calibrated upside probability (Neutral / Hold Watch, Moderate Dissent). Educational paper research only — no returns are promised; markets involve risk.",
       "hi": "ICICI Bank Limited (ICICIBANK.NS) का मूल्य INR 1665.30 है। हमारे मल्टी-एजेंट विश्लेषण के अनुसार संभावित सकारात्मक स्कोर 57.0% है (Neutral / Hold Watch, Moderate Dissent)। यह केवल शैक्षिक और पेपर पोर्टफोलियो शोध के लिए है — किसी रिटर्न की गारंटी नहीं है; निवेश में जोखिम है।",
@@ -914,16 +1287,16 @@
     },
     "risk_disclosure": "Educational research and paper portfolio simulation only — NOT SEBI-registered investment advice. Markets carry capital risk; past returns do not guarantee future performance.",
     "telemetry": {
-      "firewall_ms": 1.23,
+      "firewall_ms": 0.93,
       "quant_ms": 0.02,
-      "llm_ms": 1.45,
-      "total_ms": 3.45,
+      "llm_ms": 1.49,
+      "total_ms": 3.5,
       "input_tokens": 0,
       "output_tokens": 0,
       "cost_inr": 0.0,
       "mode": "fallback",
       "model": "gemini-3.8-flash"
     },
-    "generated_at": "2026-12-09T14:51:26.997556+00:00"
+    "generated_at": "2026-12-09T15:58:28.271033+00:00"
   }
 ]

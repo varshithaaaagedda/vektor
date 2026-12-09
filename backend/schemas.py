@@ -115,6 +115,7 @@ class ResearchReport(BaseModel):
     citation_accuracy_pct: float = 100.0
     quarantined_items: List[FirewallItem] = Field(default_factory=list)
     clean_chunks_count: int = 0
+    source_chunks: List[DocumentChunk] = Field(default_factory=list)
     plain_brief: PlainBrief
     risk_disclosure: str
     telemetry: TelemetryBreakdown
