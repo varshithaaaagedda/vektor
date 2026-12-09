@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import time
-from typing import Dict
 
 import pytest
 from fastapi.testclient import TestClient
@@ -269,7 +268,7 @@ def test_core_get_endpoints_and_tearsheet():
     assert len(data["source_chunks"]) >= 1
 
     # Every verified citation must exist verbatim inside source_chunks with valid Trust Tier
-    chunk_map: Dict[str, dict] = {c["chunk_id"]: c for c in data["source_chunks"]}
+    chunk_map: dict[str, dict] = {c["chunk_id"]: c for c in data["source_chunks"]}
     for cit in data["verified_citations"]:
         assert cit["chunk_id"] in chunk_map
         assert cit["trust_tier"] in (1, 2, 3)

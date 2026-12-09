@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import logging
 import re
-from typing import Dict, List, Tuple
 
 from backend.schemas import AgentTurn, Citation, DocumentChunk
 
@@ -33,25 +32,25 @@ def is_verbatim_quote(quote: str, chunk: DocumentChunk) -> bool:
 
 
 def audit_citations(
-    agent_turns: List[AgentTurn],
-    clean_chunks: List[DocumentChunk],
-) -> Tuple[List[AgentTurn], List[Citation], int, float]:
+    agent_turns: list[AgentTurn],
+    clean_chunks: list[DocumentChunk],
+) -> tuple[list[AgentTurn], list[Citation], int, float]:
     """Verify every agent citation against clean_chunks and drop unsourced claims.
 
     Returns:
         (audited_turns, verified_citations, dropped_claims_count, citation_accuracy_pct)
     """
-    chunk_map: Dict[str, DocumentChunk] = {c.chunk_id: c for c in clean_chunks}
+    chunk_map: dict[str, DocumentChunk] = {c.chunk_id: c for c in clean_chunks}
 
     total_claims = 0
     verified_claims = 0
     dropped_claims = 0
-    audited_turns: List[AgentTurn] = []
-    verified_citations: List[Citation] = []
+    audited_turns: list[AgentTurn] = []
+    verified_citations: list[Citation] = []
     seen_keys = set()
 
     for turn in agent_turns:
-        kept_for_turn: List[Citation] = []
+        kept_for_turn: list[Citation] = []
         for cit in turn.citations:
             total_claims += 1
             chunk = chunk_map.get(cit.chunk_id)

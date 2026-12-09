@@ -2,7 +2,7 @@
 
 Fetches quotes, 3-month history, realized volatility, fundamentals, and news
 via yfinance for the 5 supported NSE (.NS) tickers, supplements with public
-business RSS feeds via feedparser + httpx, caches results with a 5-minute TTL,
+business RSS feeds via feedparser + httpx, caches results with a 60-second TTL,
 and provides deterministic offline fallback data when live requests fail.
 """
 
@@ -16,16 +16,20 @@ import re
 import threading
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from typing import Dict, List
+from datetime import UTC, datetime
 from urllib.parse import quote_plus
+
+import httpx
+
+from backend.schemas import CompanySummary, DocumentChunk
+
+logger = logging.getLogger(__name__)
 
 try:
     import feedparser
-except Exception:  # pragma: no cover - serverless resilience
+except (ImportError, OSError) as exc:  # pragma: no cover - serverless resilience
     feedparser = None  # type: ignore[assignment]
-
-import httpx
+    logger.warning("feedparser unavailable: %s", exc)
 
 YFINANCE_IMPORT_ERROR = ""
 try:
@@ -35,20 +39,17 @@ try:
             yf_cache_dir = os.path.join(os.environ.get("YF_CACHE_DIR", "/tmp"), "py-yfinance")
             os.makedirs(yf_cache_dir, exist_ok=True)
             yf.set_tz_cache_location(yf_cache_dir)
-        except Exception as exc:
-            logger_msg = str(exc)  # noqa: F841
-except Exception as exc:  # pragma: no cover - serverless resilience
+        except OSError as exc:
+            logger.warning("Unable to set yfinance tz cache location: %s", exc)
+except (ImportError, ValueError, RuntimeError, OSError) as exc:  # pragma: no cover - serverless resilience
     yf = None  # type: ignore[assignment]
     YFINANCE_IMPORT_ERROR = str(exc)
-
-from backend.schemas import CompanySummary, DocumentChunk
-
-logger = logging.getLogger(__name__)
+    logger.warning("yfinance unavailable: %s", exc)
 
 CACHE_TTL_SECONDS = 60  # 60-second thread-safe TTL cache
 TICKER_PATTERN = re.compile(r"^[A-Z0-9]{1,15}\.NS$")
 
-SUPPORTED_COMPANIES: Dict[str, Dict[str, object]] = {
+SUPPORTED_COMPANIES: dict[str, dict[str, object]] = {
     "RELIANCE.NS": {
         "company_name": "Reliance Industries Limited",
         "sector": "Energy",
@@ -227,15 +228,15 @@ class MarketSnapshot:
     realized_vol_pct: float
     trailing_pe: float
     market_cap_inr_cr: float
-    chunks: List[DocumentChunk] = field(default_factory=list)
+    chunks: list[DocumentChunk] = field(default_factory=list)
     data_mode: str = "live"
     fetched_at: float = field(default_factory=time.time)
 
 
 _CACHE_LOCK = threading.RLock()
-_MARKET_CACHE: Dict[str, MarketSnapshot] = {}
-_RSS_CACHE: Dict[str, object] = {"fetched_at": 0.0, "entries": []}
-_INJECTED_FEED_CHUNKS: Dict[str, List[DocumentChunk]] = {}
+_MARKET_CACHE: dict[str, MarketSnapshot] = {}
+_RSS_CACHE: dict[str, object] = {"fetched_at": 0.0, "entries": []}
+_INJECTED_FEED_CHUNKS: dict[str, list[DocumentChunk]] = {}
 
 
 def normalize_ticker(ticker: str) -> str:
@@ -272,14 +273,14 @@ def append_injected_chunk(ticker: str, chunk: DocumentChunk) -> None:
         _INJECTED_FEED_CHUNKS.setdefault(norm, []).append(chunk)
 
 
-def get_injected_chunks(ticker: str) -> List[DocumentChunk]:
+def get_injected_chunks(ticker: str) -> list[DocumentChunk]:
     """Return all injected chunks currently attached to a ticker."""
     norm = normalize_ticker(ticker)
     with _CACHE_LOCK:
         return list(_INJECTED_FEED_CHUNKS.get(norm, []))
 
 
-def _fetch_public_rss_entries(timeout_sec: float = 3.0) -> List[Dict[str, str]]:
+def _fetch_public_rss_entries(timeout_sec: float = 3.0) -> list[dict[str, str]]:
     """Fetch public Indian business RSS items with a thread-safe 60-second TTL cache."""
     now = time.time()
     with _CACHE_LOCK:
@@ -289,7 +290,7 @@ def _fetch_public_rss_entries(timeout_sec: float = 3.0) -> List[Dict[str, str]]:
 
     if feedparser is None:
         return []
-    entries: List[Dict[str, str]] = []
+    entries: list[dict[str, str]] = []
     try:
         with httpx.Client(timeout=timeout_sec, follow_redirects=True) as client:
             for source_name, url in PUBLIC_BUSINESS_RSS_FEEDS:
@@ -315,9 +316,9 @@ def _fetch_public_rss_entries(timeout_sec: float = 3.0) -> List[Dict[str, str]]:
                                     "published": pub,
                                 }
                             )
-                except Exception as exc:  # pragma: no cover - network resilience
+                except (httpx.HTTPError, ValueError, RuntimeError, OSError) as exc:  # pragma: no cover - network resilience
                     logger.debug("RSS fetch skipped for %s: %s", url, exc)
-    except Exception as exc:  # pragma: no cover - network resilience
+    except (httpx.HTTPError, ValueError, RuntimeError, OSError) as exc:  # pragma: no cover - network resilience
         logger.debug("RSS client error: %s", exc)
 
     if entries:
@@ -330,10 +331,10 @@ def _fetch_public_rss_entries(timeout_sec: float = 3.0) -> List[Dict[str, str]]:
 def _build_fallback_snapshot(ticker: str) -> MarketSnapshot:
     """Create a deterministic offline MarketSnapshot with verifiable chunks."""
     meta = SUPPORTED_COMPANIES[ticker]
-    fb: Dict[str, object] = meta["fallback"]  # type: ignore[assignment]
+    fb: dict[str, object] = meta["fallback"]  # type: ignore[assignment]
     company_name = str(meta["company_name"])
     sector = str(meta["sector"])
-    now_iso = datetime.now(timezone.utc).isoformat()
+    now_iso = datetime.now(UTC).isoformat()
     slug = ticker.replace(".NS", "").lower()
 
     price = float(fb["current_price"])
@@ -347,7 +348,7 @@ def _build_fallback_snapshot(ticker: str) -> MarketSnapshot:
     roe = float(fb["roe_pct"])
     rev_g = float(fb["revenue_growth_pct"])
 
-    chunks: List[DocumentChunk] = [
+    chunks: list[DocumentChunk] = [
         DocumentChunk(
             chunk_id=f"{slug}-mkt-1",
             ticker=ticker,
@@ -410,9 +411,9 @@ def _build_fallback_snapshot(ticker: str) -> MarketSnapshot:
     )
 
 
-def _extract_yfinance_news_chunks(ticker: str, raw_news: list, slug: str) -> List[DocumentChunk]:
+def _extract_yfinance_news_chunks(ticker: str, raw_news: list, slug: str) -> list[DocumentChunk]:
     """Normalize yfinance 1.x nested news dictionaries into Tier-2 DocumentChunks."""
-    chunks: List[DocumentChunk] = []
+    chunks: list[DocumentChunk] = []
     for idx, item in enumerate(raw_news[:4], start=1):
         if not isinstance(item, dict):
             continue
@@ -462,7 +463,7 @@ def _fetch_live_snapshot(ticker: str) -> MarketSnapshot:
     company_name = str(meta["company_name"])
     default_sector = str(meta["sector"])
     slug = ticker.replace(".NS", "").lower()
-    now_iso = datetime.now(timezone.utc).isoformat()
+    now_iso = datetime.now(UTC).isoformat()
 
     if yf is None:
         raise RuntimeError(f"yfinance unavailable: {YFINANCE_IMPORT_ERROR}")
@@ -482,10 +483,11 @@ def _fetch_live_snapshot(ticker: str) -> MarketSnapshot:
     daily_returns = closes.pct_change().dropna()
     realized_vol_pct = float(daily_returns.std() * math.sqrt(252) * 100.0) if len(daily_returns) > 1 else 20.0
 
-    info: Dict[str, object] = {}
+    info: dict[str, object] = {}
     try:
         info = yf_ticker.info or {}
-    except Exception:
+    except (ValueError, RuntimeError, OSError, KeyError, TypeError, httpx.HTTPError) as exc:
+        logger.debug("yfinance info fallback for %s: %s", ticker, exc)
         info = {}
 
     sector = str(info.get("sector") or default_sector)
@@ -502,7 +504,7 @@ def _fetch_live_snapshot(ticker: str) -> MarketSnapshot:
     rev_raw = info.get("revenueGrowth")
     rev_pct = float(rev_raw) * 100.0 if isinstance(rev_raw, (int, float)) else float(meta["fallback"]["revenue_growth_pct"])  # type: ignore[index]
 
-    chunks: List[DocumentChunk] = [
+    chunks: list[DocumentChunk] = [
         DocumentChunk(
             chunk_id=f"{slug}-mkt-1",
             ticker=ticker,
@@ -537,8 +539,8 @@ def _fetch_live_snapshot(ticker: str) -> MarketSnapshot:
     try:
         yf_news = getattr(yf_ticker, "news", []) or []
         chunks.extend(_extract_yfinance_news_chunks(ticker, yf_news, slug))
-    except Exception:
-        pass
+    except (ValueError, RuntimeError, OSError, KeyError, TypeError) as exc:
+        logger.debug("yfinance news skipped for %s: %s", ticker, exc)
 
     keywords = [str(k).lower() for k in meta["keywords"]]  # type: ignore[attr-defined]
     rss_entries = _fetch_public_rss_entries()
@@ -601,7 +603,7 @@ def get_market_snapshot(
         if allow_live:
             try:
                 base_snapshot = _fetch_live_snapshot(norm)
-            except Exception as exc:
+            except (ImportError, ValueError, RuntimeError, OSError, KeyError, TypeError, httpx.HTTPError) as exc:
                 logger.warning("Falling back to offline market data for %s: %s", norm, exc)
                 base_snapshot = _build_fallback_snapshot(norm)
         else:
@@ -627,9 +629,9 @@ def get_market_snapshot(
     )
 
 
-def list_companies(allow_live: bool = True) -> List[CompanySummary]:
+def list_companies(allow_live: bool = True) -> list[CompanySummary]:
     """Return summary metadata for all 5 supported NSE tickers."""
-    results: List[CompanySummary] = []
+    results: list[CompanySummary] = []
     for ticker in SUPPORTED_TICKERS:
         snap = get_market_snapshot(ticker, allow_live=allow_live)
         results.append(

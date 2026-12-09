@@ -20,7 +20,7 @@ import secrets
 import threading
 import time
 import uuid
-from typing import Awaitable, Callable, Dict, List, Optional, Tuple
+from collections.abc import Awaitable, Callable
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -104,11 +104,11 @@ _JS_URI_RE = re.compile(r"javascript\s*:", re.IGNORECASE)
 _CONTROL_CHAR_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
 _REPORT_CACHE_LOCK = threading.RLock()
-_REPORT_CACHE: Dict[str, Tuple[float, ResearchReport]] = {}
+_REPORT_CACHE: dict[str, tuple[float, ResearchReport]] = {}
 _TOKEN_LOCK = threading.RLock()
-_VERIFIED_2FA_TOKENS: Dict[str, str] = {}
+_VERIFIED_2FA_TOKENS: dict[str, str] = {}
 
-_LANG_DISCLAIMERS: Dict[str, str] = {
+_LANG_DISCLAIMERS: dict[str, str] = {
     "en": "Educational paper research only; no guaranteed returns.",
     "hi": "केवल शैक्षिक पेपर शोध; रिटर्न की कोई गारंटी नहीं।",
     "ml": "വിദ്യാഭ്യാസപരമായ പേപ്പർ ഗവേഷണം മാത്രം; ലാഭം ഉറപ്പില്ല.",
@@ -120,11 +120,12 @@ PUBLIC_INDEX = Path(__file__).resolve().parent.parent / "public" / "index.html"
 
 
 def sanitize_user_text(value: str, max_length: int = 2000) -> str:
-    """Strip script blocks, HTML tags, javascript: URIs, and control characters."""
+    """Strip script blocks, HTML tags, javascript: URIs, escape angle brackets, and cap length."""
     cleaned = _SCRIPT_BLOCK_RE.sub(" ", value)
     cleaned = _HTML_TAG_RE.sub(" ", cleaned)
     cleaned = _JS_URI_RE.sub("", cleaned)
     cleaned = _CONTROL_CHAR_RE.sub("", cleaned)
+    cleaned = cleaned.replace("<", "&lt;").replace(">", "&gt;")
     return re.sub(r"\s+", " ", cleaned).strip()[:max_length]
 
 
@@ -155,7 +156,7 @@ def _get_or_build_report(ticker: str, refresh: bool = False) -> ResearchReport:
     return report
 
 
-def _build_injected_chunk(norm_ticker: str, req: FeedInjectRequest) -> Tuple[DocumentChunk, str]:
+def _build_injected_chunk(norm_ticker: str, req: FeedInjectRequest) -> tuple[DocumentChunk, str]:
     """Sanitize and construct a DocumentChunk from a feed injection preset or custom text."""
     slug = norm_ticker.replace(".NS", "").lower()
     uid = uuid.uuid4().hex[:8]
@@ -350,10 +351,10 @@ def api_portfolio_rebalance(req: RebalanceRequest) -> PortfolioState:
     return build_portfolio(reports, capital_inr=req.capital_inr or 1_000_000.0)
 
 
-def _match_jargon_answer(text: str, lang: str) -> Optional[str]:
+def _match_jargon_answer(text: str, lang: str) -> str | None:
     """Return a localized beginner jargon definition if text mentions Sharpe, Max Drawdown, or Position Cap."""
     lowered = text.lower()
-    matched: List[str] = []
+    matched: list[str] = []
     if "sharpe" in lowered or "शार्प" in lowered:
         matched.append(f"Sharpe: {BEGINNER_JARGON_DEFINITIONS['Sharpe'][lang]}")
     if "drawdown" in lowered or "ड्रॉडाउन" in lowered:
@@ -429,7 +430,7 @@ def api_ask(req: AskRequest) -> AskResponse:
     )
 
 
-def _detect_ticker_from_transcript(transcript: str, explicit_ticker: Optional[str]) -> str:
+def _detect_ticker_from_transcript(transcript: str, explicit_ticker: str | None) -> str:
     """Resolve an NSE ticker from explicit input or natural-language transcript."""
     if explicit_ticker:
         return _validate_ticker_or_400(explicit_ticker)
@@ -455,7 +456,7 @@ def api_voice_command(req: VoiceCommandRequest) -> VoiceCommandResponse:
     if jargon_hit:
         intent = "jargon_definition"
         text = f"{jargon_hit} ({_LANG_DISCLAIMERS[lang]})"
-        citations: List[Citation] = []
+        citations: list[Citation] = []
     elif "portfolio" in lowered or "allocation" in lowered or "पोर्टफोलियो" in lowered:
         intent = "portfolio_summary"
         reports = [_get_or_build_report(t) for t in SUPPORTED_TICKERS]
@@ -500,7 +501,7 @@ def api_export_tearsheet(ticker: str) -> PlainTextResponse:
     """Export a formatted Markdown research tear-sheet for a supported NSE ticker."""
     report = _get_or_build_report(ticker)
 
-    lines: List[str] = [
+    lines: list[str] = [
         f"# Vektor Research Tear-Sheet: {report.company_name} ({report.ticker})",
         "",
         f"> **Disclaimer:** {report.risk_disclosure}",

@@ -6,7 +6,6 @@ response_schema constraints and documents every field for OpenAPI /docs.
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional
 from pydantic import BaseModel, Field
 
 
@@ -33,7 +32,7 @@ class FirewallItem(BaseModel):
     trust_tier: int = Field(..., ge=1, le=3, description="Source trust tier of the quarantined item.")
     action: str = Field(..., description="Firewall action taken (BLOCKED_INJECTION or QUARANTINED_RUMOUR).")
     reason: str = Field(..., description="Human-readable explanation of why the chunk was blocked or quarantined.")
-    matched_patterns: List[str] = Field(default_factory=list, description="Injection or rumour patterns detected.")
+    matched_patterns: list[str] = Field(default_factory=list, description="Injection or rumour patterns detected.")
     excerpt: str = Field(default="", description="Sanitized excerpt of the blocked or quarantined content.")
 
 
@@ -56,8 +55,8 @@ class AgentTurn(BaseModel):
     stance: str = Field(..., description="Agent stance summary label.")
     confidence: float = Field(..., ge=0.0, le=1.0, description="Agent conviction or probability score in [0, 1].")
     summary: str = Field(..., description="Concise summary of the agent's thesis.")
-    key_points: List[str] = Field(default_factory=list, description="Bullet points supporting the agent's stance.")
-    citations: List[Citation] = Field(default_factory=list, description="Verbatim-verified citations supporting the turn.")
+    key_points: list[str] = Field(default_factory=list, description="Bullet points supporting the agent's stance.")
+    citations: list[Citation] = Field(default_factory=list, description="Verbatim-verified citations supporting the turn.")
 
 
 class PlainBrief(BaseModel):
@@ -109,13 +108,13 @@ class ResearchReport(BaseModel):
     dissent_score: float = Field(..., ge=0.0, le=1.0, description="Bull-Bear confidence spread score.")
     dissent_label: str = Field(..., description="Dissent category: Low Dissent, Moderate Dissent, or High Dissent.")
     verdict: str = Field(..., description="Overall educational paper-desk verdict.")
-    agent_turns: List[AgentTurn] = Field(default_factory=list, description="Ordered turns from all 4 desk agents.")
-    verified_citations: List[Citation] = Field(default_factory=list, description="Deduplicated verified verbatim citations.")
+    agent_turns: list[AgentTurn] = Field(default_factory=list, description="Ordered turns from all 4 desk agents.")
+    verified_citations: list[Citation] = Field(default_factory=list, description="Deduplicated verified verbatim citations.")
     dropped_claims_count: int = Field(default=0, description="Number of unsourced or hallucinated claims dropped.")
     citation_accuracy_pct: float = Field(default=100.0, description="Percentage of submitted claims passing verbatim audit.")
-    quarantined_items: List[FirewallItem] = Field(default_factory=list, description="Items blocked or quarantined by firewall.")
+    quarantined_items: list[FirewallItem] = Field(default_factory=list, description="Items blocked or quarantined by firewall.")
     clean_chunks_count: int = Field(default=0, description="Number of clean verified chunks passed to debate.")
-    source_chunks: List[DocumentChunk] = Field(default_factory=list, description="Full clean DocumentChunks for verbatim highlighting.")
+    source_chunks: list[DocumentChunk] = Field(default_factory=list, description="Full clean DocumentChunks for verbatim highlighting.")
     plain_brief: PlainBrief = Field(..., description="Multilingual investor brief.")
     risk_disclosure: str = Field(..., description="Mandatory educational and paper-trading risk disclosure.")
     telemetry: TelemetryBreakdown = Field(..., description="Stage-by-stage latency, token, and cost telemetry.")
@@ -154,8 +153,8 @@ class PortfolioState(BaseModel):
     cash_buffer_pct: float = Field(..., description="Uninvested cash buffer percentage (min 15%).")
     cash_inr: float = Field(..., description="Cash buffer amount in INR.")
     invested_pct: float = Field(..., description="Total equity invested percentage.")
-    positions: List[PortfolioPosition] = Field(default_factory=list, description="Capped paper positions.")
-    sector_weights: Dict[str, float] = Field(default_factory=dict, description="Aggregate weight per sector (max 25%).")
+    positions: list[PortfolioPosition] = Field(default_factory=list, description="Capped paper positions.")
+    sector_weights: dict[str, float] = Field(default_factory=dict, description="Aggregate weight per sector (max 25%).")
     max_single_stock_cap_pct: float = Field(default=12.0, description="Single-stock maximum weight cap (%).")
     max_sector_cap_pct: float = Field(default=25.0, description="Sector maximum weight cap (%).")
     min_cash_buffer_pct: float = Field(default=15.0, description="Minimum cash buffer floor (%).")
@@ -164,8 +163,8 @@ class PortfolioState(BaseModel):
     stress_test_minus_10pct_inr: float = Field(..., description="Estimated INR impact under a -10% equity shock.")
     stress_test_minus_10pct_portfolio_pct: float = Field(..., description="Portfolio percentage impact under a -10% equity shock.")
     paper_only_notice: str = Field(..., description="Educational paper-portfolio-only compliance notice.")
-    jargon_definitions: Dict[str, str] = Field(default_factory=dict, description="Beginner definitions for Sharpe, Max Drawdown, Position Cap.")
-    audit_log: List[PortfolioAuditEntry] = Field(default_factory=list, description="2FA-verified paper rebalance audit entries.")
+    jargon_definitions: dict[str, str] = Field(default_factory=dict, description="Beginner definitions for Sharpe, Max Drawdown, Position Cap.")
+    audit_log: list[PortfolioAuditEntry] = Field(default_factory=list, description="2FA-verified paper rebalance audit entries.")
     generated_at: str = Field(..., description="ISO-8601 UTC generation timestamp.")
 
 
@@ -173,12 +172,12 @@ class FeedInjectRequest(BaseModel):
     """Request payload for live feed injection (preset or custom item)."""
 
     ticker: str = Field(..., description="Target NSE ticker symbol (e.g., RELIANCE.NS).")
-    preset: Optional[str] = Field(default=None, description="Optional preset: real_shock, fake_shock, or poisoned_doc.")
-    title: Optional[str] = Field(default=None, description="Optional custom headline.")
-    content: Optional[str] = Field(default=None, description="Optional custom feed body text.")
-    source_name: Optional[str] = Field(default=None, description="Optional publisher or channel name.")
-    source_url: Optional[str] = Field(default=None, description="Optional source URL.")
-    trust_tier: Optional[int] = Field(default=None, ge=1, le=3, description="Optional source trust tier (1, 2, or 3).")
+    preset: str | None = Field(default=None, description="Optional preset: real_shock, fake_shock, or poisoned_doc.")
+    title: str | None = Field(default=None, description="Optional custom headline.")
+    content: str | None = Field(default=None, description="Optional custom feed body text.")
+    source_name: str | None = Field(default=None, description="Optional publisher or channel name.")
+    source_url: str | None = Field(default=None, description="Optional source URL.")
+    trust_tier: int | None = Field(default=None, ge=1, le=3, description="Optional source trust tier (1, 2, or 3).")
 
 
 class FeedInjectResponse(BaseModel):
@@ -213,10 +212,10 @@ class Verify2FAResponse(BaseModel):
 class RebalanceRequest(BaseModel):
     """Paper portfolio rebalance request requiring 2FA verification."""
 
-    otp: Optional[str] = Field(default=None, description="6-digit OTP if not passing session_token.")
-    session_token: Optional[str] = Field(default=None, description="Session token issued by POST /api/verify-2fa.")
-    capital_inr: Optional[float] = Field(default=None, gt=0.0, description="Optional simulated paper capital override in INR.")
-    note: Optional[str] = Field(default=None, description="Optional audit log note.")
+    otp: str | None = Field(default=None, description="6-digit OTP if not passing session_token.")
+    session_token: str | None = Field(default=None, description="Session token issued by POST /api/verify-2fa.")
+    capital_inr: float | None = Field(default=None, gt=0.0, description="Optional simulated paper capital override in INR.")
+    note: str | None = Field(default=None, description="Optional audit log note.")
 
 
 class AskRequest(BaseModel):
@@ -233,7 +232,7 @@ class AskResponse(BaseModel):
     ticker: str = Field(..., description="Normalized NSE ticker symbol.")
     lang: str = Field(..., description="Response language code.")
     answer: str = Field(..., description="Grounded answer with educational disclaimer.")
-    citations: List[Citation] = Field(default_factory=list, description="Verified citations supporting the answer.")
+    citations: list[Citation] = Field(default_factory=list, description="Verified citations supporting the answer.")
     risk_disclosure: str = Field(..., description="Mandatory educational risk disclosure.")
 
 
@@ -242,7 +241,7 @@ class VoiceCommandRequest(BaseModel):
 
     transcript: str = Field(..., min_length=1, description="Spoken transcript text.")
     lang: str = Field(default="en", description="Language code: en, hi, ml, or ta.")
-    ticker: Optional[str] = Field(default=None, description="Optional explicit ticker context.")
+    ticker: str | None = Field(default=None, description="Optional explicit ticker context.")
 
 
 class VoiceCommandResponse(BaseModel):
@@ -252,7 +251,7 @@ class VoiceCommandResponse(BaseModel):
     ticker: str = Field(..., description="Resolved NSE ticker symbol.")
     lang: str = Field(..., description="Response language code.")
     response_text: str = Field(..., description="Spoken-friendly localized response.")
-    citations: List[Citation] = Field(default_factory=list, description="Verified supporting citations.")
+    citations: list[Citation] = Field(default_factory=list, description="Verified supporting citations.")
     risk_disclosure: str = Field(..., description="Mandatory educational risk disclosure.")
 
 
@@ -287,13 +286,13 @@ class CompanySummary(BaseModel):
 class CompaniesResponse(BaseModel):
     """Response listing all supported NSE companies."""
 
-    companies: List[CompanySummary] = Field(default_factory=list, description="List of supported NSE companies.")
+    companies: list[CompanySummary] = Field(default_factory=list, description="List of supported NSE companies.")
 
 
 class JargonResponse(BaseModel):
     """Beginner-friendly financial jargon definitions."""
 
     lang: str = Field(..., description="Selected language code.")
-    definitions: Dict[str, str] = Field(default_factory=dict, description="Definitions for Sharpe, Max Drawdown, and Position Cap.")
-    all_languages: Dict[str, Dict[str, str]] = Field(default_factory=dict, description="Full multilingual jargon glossary.")
+    definitions: dict[str, str] = Field(default_factory=dict, description="Definitions for Sharpe, Max Drawdown, and Position Cap.")
+    all_languages: dict[str, dict[str, str]] = Field(default_factory=dict, description="Full multilingual jargon glossary.")
     risk_disclosure: str = Field(..., description="Mandatory educational risk disclosure.")

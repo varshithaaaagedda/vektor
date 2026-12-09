@@ -12,8 +12,7 @@ from __future__ import annotations
 import logging
 import math
 import threading
-from datetime import datetime, timezone
-from typing import Dict, List
+from datetime import UTC, datetime
 
 from backend.schemas import (
     PortfolioAuditEntry,
@@ -36,7 +35,7 @@ PAPER_ONLY_NOTICE = (
     "no guaranteed returns, and not SEBI-registered investment advice."
 )
 
-BEGINNER_JARGON_DEFINITIONS: Dict[str, Dict[str, str]] = {
+BEGINNER_JARGON_DEFINITIONS: dict[str, dict[str, str]] = {
     "Sharpe": {
         "en": "Sharpe Ratio measures how much return a portfolio earns per unit of volatility risk above a safe T-bill rate. Higher means smoother risk-adjusted growth.",
         "hi": "शार्प अनुपात (Sharpe) बताता है कि सुरक्षित ब्याज दर से ऊपर प्रति इकाई जोखिम पर कितना अतिरिक्त रिटर्न मिल रहा है।",
@@ -58,10 +57,10 @@ BEGINNER_JARGON_DEFINITIONS: Dict[str, Dict[str, str]] = {
 }
 
 _AUDIT_LOCK = threading.RLock()
-_AUDIT_LOG: List[PortfolioAuditEntry] = []
+_AUDIT_LOG: list[PortfolioAuditEntry] = []
 
 
-def get_audit_log() -> List[PortfolioAuditEntry]:
+def get_audit_log() -> list[PortfolioAuditEntry]:
     """Return recorded 2FA-verified paper rebalance audit entries."""
     with _AUDIT_LOCK:
         return list(_AUDIT_LOG)
@@ -70,7 +69,7 @@ def get_audit_log() -> List[PortfolioAuditEntry]:
 def record_rebalance_audit(action: str, otp: str, note: str = "") -> PortfolioAuditEntry:
     """Append a 2FA-verified paper rebalance audit entry."""
     entry = PortfolioAuditEntry(
-        timestamp=datetime.now(timezone.utc).isoformat(),
+        timestamp=datetime.now(UTC).isoformat(),
         action=action,
         verified_2fa=True,
         otp_last2=otp[-2:] if len(otp) >= 2 else "",
@@ -83,12 +82,12 @@ def record_rebalance_audit(action: str, otp: str, note: str = "") -> PortfolioAu
 
 
 def enforce_risk_caps(
-    raw_weights: Dict[str, float],
-    sectors: Dict[str, str],
+    raw_weights: dict[str, float],
+    sectors: dict[str, str],
     max_stock: float = MAX_SINGLE_STOCK_CAP,
     max_sector: float = MAX_SECTOR_CAP,
     max_total: float = MAX_INVESTED_WEIGHT,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """Project raw weights onto the feasible capped simplex.
 
     Guarantees:
@@ -105,7 +104,7 @@ def enforce_risk_caps(
                 weights[t] = max_stock
 
         # 2. Sector cap
-        sector_totals: Dict[str, float] = {}
+        sector_totals: dict[str, float] = {}
         for t, w in weights.items():
             sec = sectors[t]
             sector_totals[sec] = sector_totals.get(sec, 0.0) + w
@@ -130,15 +129,15 @@ def enforce_risk_caps(
 
 
 def build_portfolio(
-    reports: List[ResearchReport],
+    reports: list[ResearchReport],
     capital_inr: float = 1_000_000.0,
 ) -> PortfolioState:
     """Construct a volatility-targeted, cap-constrained paper portfolio from ResearchReports."""
     if not reports:
         raise ValueError("At least one ResearchReport is required to build a portfolio.")
 
-    sectors: Dict[str, str] = {r.ticker: r.sector for r in reports}
-    raw_scores: Dict[str, float] = {}
+    sectors: dict[str, str] = {r.ticker: r.sector for r in reports}
+    raw_scores: dict[str, float] = {}
     for r in reports:
         vol_dec = max(r.realized_vol_pct / 100.0, 0.12)
         conviction = max(0.05, r.calibrated_prob - 0.25)
@@ -159,8 +158,8 @@ def build_portfolio(
 
     capped_weights = enforce_risk_caps(initial_weights, sectors)
 
-    positions: List[PortfolioPosition] = []
-    sector_weights_pct: Dict[str, float] = {}
+    positions: list[PortfolioPosition] = []
+    sector_weights_pct: dict[str, float] = {}
     weighted_expected_return = 0.0
     weighted_var = 0.0
 
@@ -240,5 +239,5 @@ def build_portfolio(
         paper_only_notice=PAPER_ONLY_NOTICE,
         jargon_definitions={term: langs["en"] for term, langs in BEGINNER_JARGON_DEFINITIONS.items()},
         audit_log=get_audit_log(),
-        generated_at=datetime.now(timezone.utc).isoformat(),
+        generated_at=datetime.now(UTC).isoformat(),
     )

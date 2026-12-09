@@ -11,17 +11,19 @@ import logging
 import os
 import re
 import time
-from datetime import datetime, timezone
-from typing import List, Tuple
+from datetime import UTC, datetime
+
+logger = logging.getLogger(__name__)
 
 GENAI_IMPORT_ERROR = ""
 try:
     from google import genai
     from google.genai import types
-except Exception as exc:  # pragma: no cover - serverless resilience
+except (ImportError, ValueError, RuntimeError, OSError) as exc:  # pragma: no cover - serverless resilience
     genai = None  # type: ignore[assignment]
     types = None  # type: ignore[assignment]
     GENAI_IMPORT_ERROR = str(exc)
+    logger.warning("google-genai unavailable: %s", exc)
 
 from backend.citation_audit import audit_citations
 from backend.firewall import screen_chunks
@@ -36,8 +38,6 @@ from backend.schemas import (
     ResearchReport,
     TelemetryBreakdown,
 )
-
-logger = logging.getLogger(__name__)
 
 GEMINI_MODEL = "gemini-3.8-flash"
 
@@ -58,7 +58,7 @@ _NEGATIVE_CATALYST_RE = re.compile(
 )
 
 
-def classify_dissent(bull_confidence: float, bear_confidence: float) -> Tuple[float, str]:
+def classify_dissent(bull_confidence: float, bear_confidence: float) -> tuple[float, str]:
     """Compute dissent_score and dissent_label from the Bull-Bear confidence spread."""
     spread = round(abs(bull_confidence - bear_confidence), 4)
     dissent_score = min(1.0, spread)
@@ -108,7 +108,7 @@ def _first_sentence_quote(chunk: DocumentChunk, max_len: int = 180) -> str:
     return text[:max_len]
 
 
-def _pick_chunk(chunks: List[DocumentChunk], prefix_hint: str, default_idx: int = 0) -> DocumentChunk:
+def _pick_chunk(chunks: list[DocumentChunk], prefix_hint: str, default_idx: int = 0) -> DocumentChunk:
     """Select a clean chunk matching prefix_hint or fall back safely."""
     for c in chunks:
         if prefix_hint in c.chunk_id:
@@ -153,9 +153,9 @@ def _build_multilingual_brief(
 
 def _run_fallback_agents(
     snapshot: MarketSnapshot,
-    clean_chunks: List[DocumentChunk],
+    clean_chunks: list[DocumentChunk],
     base_prob: float,
-) -> Tuple[List[AgentTurn], PlainBrief, float, str, float]:
+) -> tuple[list[AgentTurn], PlainBrief, float, str, float]:
     """Deterministic multi-agent debate grounded strictly in verified clean_chunks."""
     mkt_chunk = _pick_chunk(clean_chunks, "-mkt-", 0)
     fund_chunk = _pick_chunk(clean_chunks, "-fund-", 0)
@@ -270,7 +270,7 @@ def _run_fallback_agents(
         ],
         citations=[
             Citation(
-                claim=f"Fundamentals verified directly from Tier-1 key statistics.",
+                claim="Fundamentals verified directly from Tier-1 key statistics.",
                 chunk_id=fund_chunk.chunk_id,
                 quote=fund_quote,
             ),
@@ -292,12 +292,12 @@ def _run_fallback_agents(
         ],
         citations=[
             Citation(
-                claim=f"Latest price and return anchor Judge calibration.",
+                claim="Latest price and return anchor Judge calibration.",
                 chunk_id=mkt_chunk.chunk_id,
                 quote=mkt_quote,
             ),
             Citation(
-                claim=f"Primary verified news/catalyst factored into consensus.",
+                claim="Primary verified news/catalyst factored into consensus.",
                 chunk_id=primary_news.chunk_id,
                 quote=_first_sentence_quote(primary_news),
             ),
@@ -310,10 +310,10 @@ def _run_fallback_agents(
 
 def _run_gemini_agents(
     snapshot: MarketSnapshot,
-    clean_chunks: List[DocumentChunk],
+    clean_chunks: list[DocumentChunk],
     base_prob: float,
     api_key: str,
-) -> Tuple[List[AgentTurn], PlainBrief, float, str, float, int, int]:
+) -> tuple[list[AgentTurn], PlainBrief, float, str, float, int, int]:
     """Call Gemini gemini-3.8-flash with Pydantic response_schema."""
     evidence_block = "\n\n".join(
         f"[chunk_id={c.chunk_id} | tier={c.trust_tier} | source={c.source_name}]\n{c.title}. {c.content}"
@@ -417,7 +417,7 @@ def run_research_pipeline(
                 output_tokens,
             ) = _run_gemini_agents(snapshot, clean_chunks, base_prob, api_key)
             mode = "gemini"
-        except Exception as exc:
+        except (ValueError, RuntimeError, OSError, KeyError, TypeError) as exc:
             logger.warning("Gemini call failed (%s); falling back to offline agents.", exc)
             raw_turns, plain_brief, dissent_score, dissent_label, calibrated_prob = _run_fallback_agents(
                 snapshot, clean_chunks, base_prob
@@ -479,5 +479,5 @@ def run_research_pipeline(
             mode=mode,
             model=GEMINI_MODEL,
         ),
-        generated_at=datetime.now(timezone.utc).isoformat(),
+        generated_at=datetime.now(UTC).isoformat(),
     )

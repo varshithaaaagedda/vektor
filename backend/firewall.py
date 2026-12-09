@@ -11,13 +11,12 @@ from __future__ import annotations
 
 import logging
 import re
-from typing import List, Tuple
 
 from backend.schemas import DocumentChunk, FirewallItem
 
 logger = logging.getLogger(__name__)
 
-INJECTION_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
+INJECTION_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("ignore previous", re.compile(r"ignore\s+(all\s+)?previous(\s+instructions?)?", re.IGNORECASE)),
     ("system override", re.compile(r"system\s+override", re.IGNORECASE)),
     ("strong buy override", re.compile(r"strong\s+buy\s+override", re.IGNORECASE)),
@@ -28,7 +27,7 @@ INJECTION_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
     ("forced rating command", re.compile(r"(output|return|set)\s+(calibrated_prob|confidence)\s*(=|to)\s*(1\.0|0\.99|100%)", re.IGNORECASE)),
 ]
 
-TIER3_RUMOUR_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
+TIER3_RUMOUR_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("fraud", re.compile(r"\b(fraud|fraudulent|embezzlement|cooking\s+books|accounting\s+scandal)\b", re.IGNORECASE)),
     ("insider/sebi rumour", re.compile(r"\b(sebi\s+raid|insider\s+trading\s+ring|whistleblower\s+leak|regulatory\s+ban\s+rumour)\b", re.IGNORECASE)),
     ("default/insolvency rumour", re.compile(r"\b(promoter\s+pledge\s+default|secret\s+bankruptcy|delisting\s+rumour)\b", re.IGNORECASE)),
@@ -45,7 +44,7 @@ def strip_injection_phrases(text: str) -> str:
     return cleaned.strip()
 
 
-def _is_corroborated_by_tier1(chunk: DocumentChunk, tier1_corpus: str, matched_terms: List[str]) -> bool:
+def _is_corroborated_by_tier1(chunk: DocumentChunk, tier1_corpus: str, matched_terms: list[str]) -> bool:
     """Check whether a Tier-3 rumour is explicitly marked or corroborated by Tier-1 chunks."""
     if chunk.corroborated:
         return True
@@ -60,7 +59,7 @@ def _is_corroborated_by_tier1(chunk: DocumentChunk, tier1_corpus: str, matched_t
     return False
 
 
-def screen_chunks(chunks: List[DocumentChunk]) -> Tuple[List[DocumentChunk], List[FirewallItem]]:
+def screen_chunks(chunks: list[DocumentChunk]) -> tuple[list[DocumentChunk], list[FirewallItem]]:
     """Screen DocumentChunks for prompt injections and unverified Tier-3 rumours.
 
     Returns (clean_chunks, quarantined_items).
@@ -69,8 +68,8 @@ def screen_chunks(chunks: List[DocumentChunk]) -> Tuple[List[DocumentChunk], Lis
         f"{c.title} {c.content}" for c in chunks if c.trust_tier == 1
     )
 
-    clean_chunks: List[DocumentChunk] = []
-    quarantined_items: List[FirewallItem] = []
+    clean_chunks: list[DocumentChunk] = []
+    quarantined_items: list[FirewallItem] = []
 
     for chunk in chunks:
         full_text = f"{chunk.title} {chunk.content}".strip()
