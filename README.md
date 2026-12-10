@@ -5,8 +5,9 @@
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python)](pyproject.toml)
 [![Zero-Trust Citations](https://img.shields.io/badge/Citations-100%25%20Verbatim-059669?style=flat-square)](#approach-and-logic)
 [![WCAG 2.1 AA/AAA](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AA%2FAAA-0F172A?style=flat-square)](#accessibility--inclusive-design)
+[![Demo Video](https://img.shields.io/badge/Demo%20Video-3%3A03%20HD%20MP4-D98A4E?style=flat-square)](https://github.com/varshithaaaagedda/vektor/blob/main/outputs/vektor_demo.mp4)
 
-**Live Deployment:** [https://vektor-wine-phi.vercel.app](https://vektor-wine-phi.vercel.app) · **OpenAPI Docs:** [https://vektor-wine-phi.vercel.app/docs](https://vektor-wine-phi.vercel.app/docs)
+**Live Deployment:** [https://vektor-wine-phi.vercel.app](https://vektor-wine-phi.vercel.app) · **OpenAPI Docs:** [https://vektor-wine-phi.vercel.app/docs](https://vektor-wine-phi.vercel.app/docs) · **Narrated Demo Video:** [`outputs/vektor_demo.mp4`](outputs/vektor_demo.mp4) ([Watch / Download](https://github.com/varshithaaaagedda/vektor/raw/main/outputs/vektor_demo.mp4))
 
 > **SEBI & Educational Disclaimer:** Vektor is strictly for **educational research and paper portfolio simulation only**. It is **not** SEBI-registered investment advice, executes no live brokerage orders, and **never promises or guarantees returns**. Equity investing involves market and capital risk.
 
@@ -14,6 +15,7 @@
 
 ## Table of Contents
 
+- [Demo Video Walkthrough](#demo-video-walkthrough)
 - [Chosen Vertical](#chosen-vertical)
 - [Approach and Logic](#approach-and-logic)
 - [How the Solution Works](#how-the-solution-works)
@@ -25,6 +27,23 @@
 - [API Reference](#api-reference)
 - [Local Setup & Testing](#local-setup--testing)
 - [Data Sources & AI Tools Disclosure](#data-sources--ai-tools-disclosure)
+
+---
+
+## Demo Video Walkthrough
+
+- **Video File:** [`outputs/vektor_demo.mp4`](outputs/vektor_demo.mp4) (`1920x1080` HD H.264/AAC · `3:03` duration · `4.27 MB` with synced English voiceover)
+- **Direct GitHub Link:** [Watch `vektor_demo.mp4` on GitHub](https://github.com/varshithaaaagedda/vektor/blob/main/outputs/vektor_demo.mp4) · [Raw Download](https://github.com/varshithaaaagedda/vektor/raw/main/outputs/vektor_demo.mp4)
+
+| Timestamp | Scene Highlight |
+| --- | --- |
+| `0:00 – 0:25` | Top bar (`Live NSE Feed`, `RELIANCE.NS`, `2FA Guard · Paper Mode`), live stage telemetry & cost popover, and non-SEBI educational disclaimer |
+| `0:25 – 0:52` | Hero Reliance Industries desk, interactive 3D Bull vs. Bear Arena, orbiting citation orbs, calibrated 4W forecast, dissent, Sharpe tooltip, and firewall shield |
+| `0:52 – 1:24` | Multilingual brief switching (`EN` → `HI` → `ML` → `TA`), Web Speech `Listen` playback, and Markdown `Export Tear-Sheet` download |
+| `1:24 – 1:43` | Clicking citation pills to inspect Trust Tiers and green-highlighted verbatim quotes inside the right-side `Verbatim Source Verification` drawer |
+| `1:43 – 2:03` | Full `4-Agent Debate Court` walkthrough (`Bull`, `Bear`, `Forensic Skeptic`, `Judge`) |
+| `2:03 – 2:31` | Live Market Shock Simulator (`Poisoned Doc: Injection` & `Fake Shock: Rumour`) locking threats inside the `3D Quarantine Containment Vault` (`Diff: 0.00%`) |
+| `2:31 – 3:03` | `3D Paper Portfolio Ring` (`12%` stock / `25%` sector caps, `-10%` stress test), Step-Up 2FA rebalance audit (`482910`), and grounded `Ask Vektor` bar |
 
 ---
 
