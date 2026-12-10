@@ -461,7 +461,8 @@ async function runFeedInjection(payload) {
     const diffPct = (Number(res.prob_diff || 0) * 100).toFixed(2);
     const sign = Number(res.prob_diff) > 0 ? '+' : '';
     const neutralized = res.quarantined_delta > 0;
-    pulseSignalCore(neutralized ? 'rose' : 'emerald');
+    const tone = neutralized ? 'rose' : (res.preset_used === 'real_shock' ? 'amber' : 'emerald');
+    pulseSignalCore(tone);
     const diffEl = document.getElementById('injectDiffCard');
     diffEl.classList.remove('hidden');
     diffEl.innerHTML = `
@@ -740,15 +741,93 @@ function bindEventHandlers() {
 const signalCoreState = {
   pulseColor: null,
   pulseIntensity: 0,
-  nodeMaterials: [],
-  wireMaterial: null,
+  pulseMode: 'emerald',
+  spinBoost: 0,
+  deflectBoost: 0,
+  spawnShockwave: null,
 };
 
-function pulseSignalCore(tone) {
-  if (!signalCoreState.wireMaterial || typeof window.THREE === 'undefined') return;
-  const hex = tone === 'rose' ? 0xe11d48 : 0x059669;
+function pulseSignalCore(tone = 'emerald') {
+  if (typeof window.THREE === 'undefined' || !signalCoreState.spawnShockwave) return;
+  const colorMap = {
+    rose: 0xe11d48,
+    amber: 0xd97706,
+    emerald: 0x059669,
+  };
+  const hex = colorMap[tone] || colorMap.emerald;
   signalCoreState.pulseColor = new window.THREE.Color(hex);
+  signalCoreState.pulseMode = tone;
   signalCoreState.pulseIntensity = 1.0;
+
+  if (tone === 'rose') {
+    signalCoreState.deflectBoost = 1.0;
+    signalCoreState.spawnShockwave(hex);
+  } else if (tone === 'amber') {
+    signalCoreState.spinBoost = Math.max(signalCoreState.spinBoost, 0.08);
+    signalCoreState.spawnShockwave(hex);
+  }
+}
+
+function initCursorSpotlight() {
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const spotlight = document.getElementById('cursor-spotlight');
+  const cards = Array.from(document.querySelectorAll('.spotlight-card'));
+
+  if (prefersReduced) return;
+
+  if (spotlight) {
+    let targetX = -9999;
+    let targetY = -9999;
+    let currentX = -9999;
+    let currentY = -9999;
+    let active = false;
+    let rafId = 0;
+
+    const tick = () => {
+      if (active) {
+        currentX += (targetX - currentX) * 0.16;
+        currentY += (targetY - currentY) * 0.16;
+        spotlight.style.transform = `translate3d(${(currentX - 280).toFixed(1)}px, ${(currentY - 280).toFixed(1)}px, 0)`;
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    window.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch') return;
+      if (!active) {
+        currentX = event.clientX;
+        currentY = event.clientY;
+        active = true;
+        spotlight.style.opacity = '1';
+      }
+      targetX = event.clientX;
+      targetY = event.clientY;
+    }, { passive: true });
+
+    document.addEventListener('mouseleave', () => {
+      active = false;
+      spotlight.style.opacity = '0';
+    });
+
+    rafId = window.requestAnimationFrame(tick);
+    window.addEventListener('beforeunload', () => window.cancelAnimationFrame(rafId), { once: true });
+  }
+
+  cards.forEach((card) => {
+    card.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch') return;
+      const rect = card.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      card.style.setProperty('--mx', `${x.toFixed(1)}px`);
+      card.style.setProperty('--my', `${y.toFixed(1)}px`);
+      card.style.setProperty('--spotlight-opacity', '1');
+    });
+
+    card.addEventListener('pointerleave', () => {
+      card.style.setProperty('--spotlight-opacity', '0');
+    });
+  });
 }
 
 function initSignalCore3D() {
@@ -765,91 +844,163 @@ function initSignalCore3D() {
     return;
   }
 
-  const size = 180;
+  const size = 210;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(size, size, false);
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-  camera.position.z = 4.2;
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+  camera.position.z = 4.6;
 
-  const group = new THREE.Group();
-  scene.add(group);
+  // Institutional studio lighting + interactive cursor PointLight
+  const ambientLight = new THREE.AmbientLight(0xffffff, 1.15);
+  scene.add(ambientLight);
+  const keyLight = new THREE.DirectionalLight(0xe0f2fe, 0.9);
+  keyLight.position.set(3, 4, 5);
+  scene.add(keyLight);
+  const cursorLight = new THREE.PointLight(0x34d399, 5.5, 14, 1.4);
+  cursorLight.position.set(1.8, 1.6, 3.2);
+  scene.add(cursorLight);
+
+  const rootGroup = new THREE.Group();
+  scene.add(rootGroup);
 
   const baseSlate = new THREE.Color(0x0f172a);
   const baseEmerald = new THREE.Color(0x059669);
+  const baseLightEmerald = new THREE.Color(0x34d399);
 
-  const outerGeo = new THREE.IcosahedronGeometry(1.18, 0);
+  // 1. Faceted translucent emerald/slate inner crystal + crisp wireframe overlay
+  const crystalGeo = new THREE.IcosahedronGeometry(0.84, 0);
+  const crystalMat = new THREE.MeshPhysicalMaterial({
+    color: 0x059669,
+    emissive: 0x064e3b,
+    emissiveIntensity: 0.18,
+    roughness: 0.16,
+    metalness: 0.18,
+    transmission: 0.36,
+    transparent: true,
+    opacity: 0.86,
+    clearcoat: 0.85,
+    clearcoatRoughness: 0.12,
+    flatShading: true,
+  });
+  const crystalMesh = new THREE.Mesh(crystalGeo, crystalMat);
+  rootGroup.add(crystalMesh);
+
+  const wireGeo = new THREE.IcosahedronGeometry(0.89, 0);
   const wireMat = new THREE.MeshBasicMaterial({
-    color: baseSlate.clone(),
-    wireframe: true,
-    transparent: true,
-    opacity: 0.72,
-  });
-  const outerMesh = new THREE.Mesh(outerGeo, wireMat);
-  group.add(outerMesh);
-  signalCoreState.wireMaterial = wireMat;
-
-  const innerGeo = new THREE.OctahedronGeometry(0.56, 0);
-  const innerMat = new THREE.MeshBasicMaterial({
-    color: baseEmerald.clone(),
-    wireframe: true,
-    transparent: true,
-    opacity: 0.55,
-  });
-  const innerMesh = new THREE.Mesh(innerGeo, innerMat);
-  group.add(innerMesh);
-
-  const ringGeo = new THREE.RingGeometry(1.42, 1.44, 48);
-  const ringMat = new THREE.MeshBasicMaterial({
     color: 0x0f172a,
-    side: THREE.DoubleSide,
+    wireframe: true,
     transparent: true,
-    opacity: 0.16,
+    opacity: 0.52,
   });
-  const ringMesh = new THREE.Mesh(ringGeo, ringMat);
-  ringMesh.rotation.x = Math.PI / 2.6;
-  group.add(ringMesh);
+  const wireMesh = new THREE.Mesh(wireGeo, wireMat);
+  rootGroup.add(wireMesh);
 
-  const nodes = [];
-  const nodeGeo = new THREE.SphereGeometry(0.065, 12, 12);
-  for (let i = 0; i < 6; i += 1) {
-    const mat = new THREE.MeshBasicMaterial({ color: baseEmerald.clone() });
-    const mesh = new THREE.Mesh(nodeGeo, mat);
-    nodes.push({ mesh, angle: (i / 6) * Math.PI * 2, radius: 1.43, tilt: i % 2 === 0 ? 0.35 : -0.35 });
-    signalCoreState.nodeMaterials.push(mat);
-    group.add(mesh);
-  }
+  // 2. Two tilted, counter-rotating gyroscopic firewall rings
+  const fwRingGeoA = new THREE.TorusGeometry(1.24, 0.024, 14, 64);
+  const fwMatA = new THREE.MeshStandardMaterial({
+    color: 0x0f172a,
+    roughness: 0.25,
+    metalness: 0.62,
+  });
+  const fwRingA = new THREE.Mesh(fwRingGeoA, fwMatA);
+  fwRingA.rotation.set(Math.PI / 3.1, 0.35, 0);
+  rootGroup.add(fwRingA);
 
-  let pointerX = 0;
-  let pointerY = 0;
+  const fwRingGeoB = new THREE.TorusGeometry(1.42, 0.019, 14, 64);
+  const fwMatB = new THREE.MeshStandardMaterial({
+    color: 0x059669,
+    roughness: 0.22,
+    metalness: 0.58,
+  });
+  const fwRingB = new THREE.Mesh(fwRingGeoB, fwMatB);
+  fwRingB.rotation.set(-Math.PI / 2.8, -0.42, 0.25);
+  rootGroup.add(fwRingB);
+
+  // 3. Four orbiting agent spheres (Bull, Bear, Skeptic, Judge) + faint orbital trails
+  const agentSpecs = [
+    { name: 'Bull', color: 0x059669, radius: 1.56, speed: 0.72, phase: 0.0, rotX: 0.48, rotZ: 0.18 },
+    { name: 'Bear', color: 0xe11d48, radius: 1.56, speed: 0.64, phase: Math.PI * 0.55, rotX: -0.52, rotZ: 0.32 },
+    { name: 'Skeptic', color: 0xd97706, radius: 1.66, speed: -0.58, phase: Math.PI * 1.1, rotX: 0.24, rotZ: -0.56 },
+    { name: 'Judge', color: 0x0f172a, radius: 1.66, speed: 0.52, phase: Math.PI * 1.65, rotX: -0.3, rotZ: -0.42 },
+  ];
+
+  const agentGeo = new THREE.SphereGeometry(0.068, 16, 16);
+  const agents = agentSpecs.map((spec) => {
+    const orbitGroup = new THREE.Group();
+    orbitGroup.rotation.set(spec.rotX, 0, spec.rotZ);
+
+    const trailGeo = new THREE.TorusGeometry(spec.radius, 0.0055, 8, 64);
+    const trailMat = new THREE.MeshBasicMaterial({
+      color: spec.color,
+      transparent: true,
+      opacity: 0.16,
+    });
+    const trailMesh = new THREE.Mesh(trailGeo, trailMat);
+    trailMesh.rotation.x = Math.PI / 2;
+    orbitGroup.add(trailMesh);
+
+    const sphereMat = new THREE.MeshStandardMaterial({
+      color: spec.color,
+      emissive: spec.color,
+      emissiveIntensity: 0.25,
+      roughness: 0.2,
+      metalness: 0.35,
+    });
+    const sphereMesh = new THREE.Mesh(agentGeo, sphereMat);
+    orbitGroup.add(sphereMesh);
+    rootGroup.add(orbitGroup);
+
+    return { spec, sphereMesh };
+  });
+
+  // Expanding shockwave ring pool
+  const shockwaves = [];
+  const spawnShockwave = (hex = 0x059669) => {
+    const ringGeo = new THREE.RingGeometry(0.92, 1.0, 48);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: hex,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.82,
+    });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = Math.PI * 0.12;
+    rootGroup.add(ring);
+    shockwaves.push({ mesh: ring, mat: ringMat, geo: ringGeo, age: 0 });
+  };
+  signalCoreState.spawnShockwave = spawnShockwave;
+
+  let cursorNormX = 0.25;
+  let cursorNormY = 0.25;
   const wrap = document.getElementById('signalCoreWrap');
-  if (wrap && !prefersReduced) {
-    wrap.addEventListener('pointermove', (event) => {
-      const rect = wrap.getBoundingClientRect();
-      pointerX = ((event.clientX - rect.left) / rect.width - 0.5) * 0.6;
-      pointerY = ((event.clientY - rect.top) / rect.height - 0.5) * 0.6;
-    });
-    wrap.addEventListener('pointerleave', () => {
-      pointerX = 0;
-      pointerY = 0;
+
+  if (!prefersReduced) {
+    window.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch') return;
+      cursorNormX = (event.clientX / window.innerWidth - 0.5) * 2;
+      cursorNormY = -(event.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
+  }
+
+  if (wrap) {
+    wrap.addEventListener('click', () => {
+      signalCoreState.spinBoost = 0.14;
+      spawnShockwave(0x059669);
     });
   }
 
-  const updateNodes = (time) => {
-    nodes.forEach((node) => {
-      const a = node.angle + time * 0.65;
-      node.mesh.position.set(
-        Math.cos(a) * node.radius,
-        Math.sin(a) * node.radius * node.tilt,
-        Math.sin(a) * node.radius
-      );
+  const updateAgents = (t) => {
+    agents.forEach(({ spec, sphereMesh }) => {
+      const a = spec.phase + t * spec.speed;
+      sphereMesh.position.set(Math.cos(a) * spec.radius, 0, Math.sin(a) * spec.radius);
     });
   };
 
   if (prefersReduced) {
-    group.rotation.set(0.3, 0.45, 0);
-    updateNodes(0);
+    rootGroup.rotation.set(0.28, 0.45, 0);
+    updateAgents(0.4);
     renderer.render(scene, camera);
     return;
   }
@@ -861,26 +1012,71 @@ function initSignalCore3D() {
     rafId = window.requestAnimationFrame(animate);
     const t = clock.getElapsedTime();
 
-    group.rotation.y += (0.006 + pointerX * 0.04);
-    group.rotation.x += ((pointerY * 0.4 - group.rotation.x) * 0.05);
-    innerMesh.rotation.y = -t * 0.7;
-    innerMesh.rotation.z = t * 0.35;
-    updateNodes(t);
+    // Cursor PointLight tracking in 3D space
+    const targetLx = cursorNormX * 3.6;
+    const targetLy = cursorNormY * 3.2;
+    cursorLight.position.x += (targetLx - cursorLight.position.x) * 0.12;
+    cursorLight.position.y += (targetLy - cursorLight.position.y) * 0.12;
 
+    // Spin + interactive boost
+    const boost = signalCoreState.spinBoost;
+    crystalMesh.rotation.y += 0.007 + boost;
+    crystalMesh.rotation.x = Math.sin(t * 0.45) * 0.22 + cursorNormY * 0.15;
+    wireMesh.rotation.copy(crystalMesh.rotation);
+    signalCoreState.spinBoost = Math.max(0, boost * 0.94);
+
+    // Counter-rotating gyroscopic firewall rings + defensive deflection pulse
+    const deflect = signalCoreState.deflectBoost;
+    fwRingA.rotation.z += 0.011 + deflect * 0.09;
+    fwRingA.rotation.y += 0.005;
+    fwRingB.rotation.z -= 0.013 + deflect * 0.11;
+    fwRingB.rotation.x += 0.004;
+    signalCoreState.deflectBoost = Math.max(0, deflect * 0.92);
+
+    const ringScale = 1 + deflect * 0.14;
+    fwRingA.scale.set(ringScale, ringScale, ringScale);
+    fwRingB.scale.set(ringScale, ringScale, ringScale);
+
+    updateAgents(t);
+
+    // Update shockwaves
+    for (let i = shockwaves.length - 1; i >= 0; i -= 1) {
+      const sw = shockwaves[i];
+      sw.age += 0.032;
+      const scale = 1 + sw.age * 1.45;
+      sw.mesh.scale.set(scale, scale, scale);
+      sw.mat.opacity = Math.max(0, 0.82 * (1 - sw.age));
+      if (sw.age >= 1) {
+        rootGroup.remove(sw.mesh);
+        sw.geo.dispose();
+        sw.mat.dispose();
+        shockwaves.splice(i, 1);
+      }
+    }
+
+    // Color pulse feedback across crystal, firewall rings & cursor PointLight
     if (signalCoreState.pulseIntensity > 0 && signalCoreState.pulseColor) {
       const k = signalCoreState.pulseIntensity;
-      wireMat.color.copy(baseSlate).lerp(signalCoreState.pulseColor, k * 0.85);
-      wireMat.opacity = 0.72 + k * 0.28;
-      const scale = 1 + k * 0.08;
-      group.scale.set(scale, scale, scale);
-      signalCoreState.nodeMaterials.forEach((mat) => {
-        mat.color.copy(baseEmerald).lerp(signalCoreState.pulseColor, k);
-      });
-      signalCoreState.pulseIntensity = Math.max(0, signalCoreState.pulseIntensity - 0.025);
+      const pulseCol = signalCoreState.pulseColor;
+      if (signalCoreState.pulseMode === 'rose') {
+        fwMatA.color.copy(baseSlate).lerp(pulseCol, k);
+        fwMatB.color.copy(baseEmerald).lerp(pulseCol, k);
+        fwMatA.emissive.copy(pulseCol).multiplyScalar(k * 0.65);
+        fwMatB.emissive.copy(pulseCol).multiplyScalar(k * 0.65);
+        cursorLight.color.copy(baseLightEmerald).lerp(pulseCol, k);
+      } else {
+        crystalMat.color.copy(baseEmerald).lerp(pulseCol, k * 0.7);
+        fwMatB.color.copy(baseEmerald).lerp(pulseCol, k * 0.7);
+        cursorLight.color.copy(baseLightEmerald).lerp(pulseCol, k * 0.8);
+      }
+      signalCoreState.pulseIntensity = Math.max(0, k - 0.022);
     } else {
-      wireMat.color.copy(baseSlate);
-      wireMat.opacity = 0.72;
-      group.scale.set(1, 1, 1);
+      fwMatA.color.copy(baseSlate);
+      fwMatB.color.copy(baseEmerald);
+      fwMatA.emissive.setHex(0x000000);
+      fwMatB.emissive.setHex(0x000000);
+      crystalMat.color.copy(baseEmerald);
+      cursorLight.color.copy(baseLightEmerald);
     }
 
     renderer.render(scene, camera);
@@ -892,28 +1088,53 @@ function initSignalCore3D() {
 
 function initCardTilt() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const cards = document.querySelectorAll('.tilt-card');
-  const maxTilt = 4;
+  const cards = Array.from(document.querySelectorAll('.tilt-card'));
+  const maxTilt = 5;
 
   cards.forEach((card) => {
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let rafId = 0;
+
+    const tick = () => {
+      currentX += (targetX - currentX) * 0.14;
+      currentY += (targetY - currentY) * 0.14;
+      if (Math.abs(currentX) > 0.01 || Math.abs(currentY) > 0.01 || Math.abs(targetX) > 0.01 || Math.abs(targetY) > 0.01) {
+        card.style.transform = `perspective(1100px) rotateX(${currentX.toFixed(2)}deg) rotateY(${currentY.toFixed(2)}deg)`;
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        card.style.transform = 'perspective(1100px) rotateX(0deg) rotateY(0deg)';
+        rafId = 0;
+      }
+    };
+
+    const ensureLoop = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(tick);
+    };
+
     card.addEventListener('pointermove', (event) => {
       if (event.pointerType === 'touch') return;
       const rect = card.getBoundingClientRect();
       const px = (event.clientX - rect.left) / rect.width - 0.5;
       const py = (event.clientY - rect.top) / rect.height - 0.5;
-      const rotateX = (-py * maxTilt * 2).toFixed(2);
-      const rotateY = (px * maxTilt * 2).toFixed(2);
-      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+      targetX = -py * maxTilt * 2;
+      targetY = px * maxTilt * 2;
+      ensureLoop();
     });
 
     card.addEventListener('pointerleave', () => {
-      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+      targetX = 0;
+      targetY = 0;
+      ensureLoop();
     });
   });
 }
 
 (async function init() {
   bindEventHandlers();
+  initCursorSpotlight();
   initSignalCore3D();
   initCardTilt();
   await loadCompanies();
