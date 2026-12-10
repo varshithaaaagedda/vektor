@@ -54,6 +54,34 @@ body {
   border-radius: 0.375rem;
 }
 
+/* Tactile 3D perspective tilt & soft layered elevation */
+.tilt-card {
+  transform-style: preserve-3d;
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+  will-change: transform;
+}
+
+.tilt-card:hover {
+  box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+}
+
+/* Compact 3D Signal Core container inside Hero Thesis card */
+.signal-core-wrap {
+  width: 180px;
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1rem;
+  background: radial-gradient(circle at 50% 50%, rgba(5, 150, 105, 0.06) 0%, rgba(255, 255, 255, 0) 70%);
+}
+
+.signal-core-wrap canvas {
+  width: 180px;
+  height: 180px;
+  display: block;
+}
+
 /* Respect user reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -63,5 +91,9 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .tilt-card {
+    transform: none !important;
   }
 }

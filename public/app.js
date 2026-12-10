@@ -331,6 +331,7 @@ function renderResearch(report) {
 
   renderDebate(report);
   renderQuarantineVault(report);
+  pulseSignalCore('emerald');
 }
 
 function renderPortfolio(port) {
@@ -460,6 +461,7 @@ async function runFeedInjection(payload) {
     const diffPct = (Number(res.prob_diff || 0) * 100).toFixed(2);
     const sign = Number(res.prob_diff) > 0 ? '+' : '';
     const neutralized = res.quarantined_delta > 0;
+    pulseSignalCore(neutralized ? 'rose' : 'emerald');
     const diffEl = document.getElementById('injectDiffCard');
     diffEl.classList.remove('hidden');
     diffEl.innerHTML = `
@@ -735,8 +737,185 @@ function bindEventHandlers() {
   });
 }
 
+const signalCoreState = {
+  pulseColor: null,
+  pulseIntensity: 0,
+  nodeMaterials: [],
+  wireMaterial: null,
+};
+
+function pulseSignalCore(tone) {
+  if (!signalCoreState.wireMaterial || typeof window.THREE === 'undefined') return;
+  const hex = tone === 'rose' ? 0xe11d48 : 0x059669;
+  signalCoreState.pulseColor = new window.THREE.Color(hex);
+  signalCoreState.pulseIntensity = 1.0;
+}
+
+function initSignalCore3D() {
+  const canvas = document.getElementById('signalCoreCanvas');
+  if (!canvas || typeof window.THREE === 'undefined') return;
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const THREE = window.THREE;
+  let renderer;
+
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  } catch {
+    return;
+  }
+
+  const size = 180;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(size, size, false);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  camera.position.z = 4.2;
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  const baseSlate = new THREE.Color(0x0f172a);
+  const baseEmerald = new THREE.Color(0x059669);
+
+  const outerGeo = new THREE.IcosahedronGeometry(1.18, 0);
+  const wireMat = new THREE.MeshBasicMaterial({
+    color: baseSlate.clone(),
+    wireframe: true,
+    transparent: true,
+    opacity: 0.72,
+  });
+  const outerMesh = new THREE.Mesh(outerGeo, wireMat);
+  group.add(outerMesh);
+  signalCoreState.wireMaterial = wireMat;
+
+  const innerGeo = new THREE.OctahedronGeometry(0.56, 0);
+  const innerMat = new THREE.MeshBasicMaterial({
+    color: baseEmerald.clone(),
+    wireframe: true,
+    transparent: true,
+    opacity: 0.55,
+  });
+  const innerMesh = new THREE.Mesh(innerGeo, innerMat);
+  group.add(innerMesh);
+
+  const ringGeo = new THREE.RingGeometry(1.42, 1.44, 48);
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: 0x0f172a,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.16,
+  });
+  const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+  ringMesh.rotation.x = Math.PI / 2.6;
+  group.add(ringMesh);
+
+  const nodes = [];
+  const nodeGeo = new THREE.SphereGeometry(0.065, 12, 12);
+  for (let i = 0; i < 6; i += 1) {
+    const mat = new THREE.MeshBasicMaterial({ color: baseEmerald.clone() });
+    const mesh = new THREE.Mesh(nodeGeo, mat);
+    nodes.push({ mesh, angle: (i / 6) * Math.PI * 2, radius: 1.43, tilt: i % 2 === 0 ? 0.35 : -0.35 });
+    signalCoreState.nodeMaterials.push(mat);
+    group.add(mesh);
+  }
+
+  let pointerX = 0;
+  let pointerY = 0;
+  const wrap = document.getElementById('signalCoreWrap');
+  if (wrap && !prefersReduced) {
+    wrap.addEventListener('pointermove', (event) => {
+      const rect = wrap.getBoundingClientRect();
+      pointerX = ((event.clientX - rect.left) / rect.width - 0.5) * 0.6;
+      pointerY = ((event.clientY - rect.top) / rect.height - 0.5) * 0.6;
+    });
+    wrap.addEventListener('pointerleave', () => {
+      pointerX = 0;
+      pointerY = 0;
+    });
+  }
+
+  const updateNodes = (time) => {
+    nodes.forEach((node) => {
+      const a = node.angle + time * 0.65;
+      node.mesh.position.set(
+        Math.cos(a) * node.radius,
+        Math.sin(a) * node.radius * node.tilt,
+        Math.sin(a) * node.radius
+      );
+    });
+  };
+
+  if (prefersReduced) {
+    group.rotation.set(0.3, 0.45, 0);
+    updateNodes(0);
+    renderer.render(scene, camera);
+    return;
+  }
+
+  let rafId = 0;
+  const clock = new THREE.Clock();
+
+  const animate = () => {
+    rafId = window.requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+
+    group.rotation.y += (0.006 + pointerX * 0.04);
+    group.rotation.x += ((pointerY * 0.4 - group.rotation.x) * 0.05);
+    innerMesh.rotation.y = -t * 0.7;
+    innerMesh.rotation.z = t * 0.35;
+    updateNodes(t);
+
+    if (signalCoreState.pulseIntensity > 0 && signalCoreState.pulseColor) {
+      const k = signalCoreState.pulseIntensity;
+      wireMat.color.copy(baseSlate).lerp(signalCoreState.pulseColor, k * 0.85);
+      wireMat.opacity = 0.72 + k * 0.28;
+      const scale = 1 + k * 0.08;
+      group.scale.set(scale, scale, scale);
+      signalCoreState.nodeMaterials.forEach((mat) => {
+        mat.color.copy(baseEmerald).lerp(signalCoreState.pulseColor, k);
+      });
+      signalCoreState.pulseIntensity = Math.max(0, signalCoreState.pulseIntensity - 0.025);
+    } else {
+      wireMat.color.copy(baseSlate);
+      wireMat.opacity = 0.72;
+      group.scale.set(1, 1, 1);
+    }
+
+    renderer.render(scene, camera);
+  };
+
+  animate();
+  window.addEventListener('beforeunload', () => window.cancelAnimationFrame(rafId), { once: true });
+}
+
+function initCardTilt() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cards = document.querySelectorAll('.tilt-card');
+  const maxTilt = 4;
+
+  cards.forEach((card) => {
+    card.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch') return;
+      const rect = card.getBoundingClientRect();
+      const px = (event.clientX - rect.left) / rect.width - 0.5;
+      const py = (event.clientY - rect.top) / rect.height - 0.5;
+      const rotateX = (-py * maxTilt * 2).toFixed(2);
+      const rotateY = (px * maxTilt * 2).toFixed(2);
+      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    });
+
+    card.addEventListener('pointerleave', () => {
+      card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+    });
+  });
+}
+
 (async function init() {
   bindEventHandlers();
+  initSignalCore3D();
+  initCardTilt();
   await loadCompanies();
   await Promise.all([loadResearch(state.ticker), loadPortfolio(), loadJargon(state.lang)]);
 })();

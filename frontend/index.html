@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body class="bg-white text-slate-900 min-h-screen pb-40">
@@ -51,8 +52,8 @@
   <main id="main-content" tabindex="-1" class="max-w-4xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
     <div id="statusBanner" role="status" aria-live="polite" class="hidden rounded-xl border px-4 py-2.5 text-xs flex items-center justify-between"></div>
 
-    <section aria-labelledby="heroCompany" class="bg-gray-50 border border-gray-200 rounded-2xl p-5 sm:p-6">
-      <div class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-gray-200">
+    <section aria-labelledby="heroCompany" class="tilt-card bg-gray-50 border border-gray-200 rounded-2xl p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-gray-200">
         <div>
           <div class="flex items-center gap-2.5 flex-wrap">
             <h1 id="heroCompany" class="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">Reliance Industries Limited</h1>
@@ -64,10 +65,15 @@
             <span id="heroVol" class="text-xs font-mono text-slate-600">Vol: —%</span>
           </div>
         </div>
-        <div class="text-left sm:text-right">
-          <div class="text-[11px] uppercase tracking-wider font-medium text-slate-600">Judge Verdict</div>
-          <div id="heroVerdict" class="mt-1 inline-flex items-center px-3 py-1 rounded-lg text-xs font-semibold bg-white border border-gray-200 text-slate-900">Loading...</div>
-          <div id="heroProbCompare" class="mt-1.5 text-[11px] font-mono text-slate-600">Quant Base: — · Calibrated: —</div>
+        <div class="flex items-center gap-4">
+          <div class="text-left sm:text-right">
+            <div class="text-[11px] uppercase tracking-wider font-medium text-slate-600">Judge Verdict</div>
+            <div id="heroVerdict" class="mt-1 inline-flex items-center px-3 py-1 rounded-lg text-xs font-semibold bg-white border border-gray-200 text-slate-900">Loading...</div>
+            <div id="heroProbCompare" class="mt-1.5 text-[11px] font-mono text-slate-600">Quant Base: — · Calibrated: —</div>
+          </div>
+          <div id="signalCoreWrap" class="signal-core-wrap shrink-0" aria-hidden="true">
+            <canvas id="signalCoreCanvas" width="180" height="180"></canvas>
+          </div>
         </div>
       </div>
 
@@ -84,22 +90,22 @@
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 relative">
-        <div class="bg-white border border-gray-200 rounded-xl p-3.5">
+        <div class="tilt-card bg-white border border-gray-200 rounded-xl p-3.5">
           <div class="flex items-center justify-between text-[11px] font-medium text-slate-600"><span>4W Forecast</span><button type="button" data-jargon="Position Cap" aria-expanded="false" aria-controls="jargonBox" aria-label="Explain Position Cap" class="jargon-trigger w-5 h-5 rounded-full bg-gray-100 hover:bg-slate-200 text-slate-700 text-[10px] font-mono flex items-center justify-center">?</button></div>
           <div id="statForecast" class="mt-1.5 text-base font-mono font-semibold text-slate-900 tabular-nums">—</div>
           <div id="statForecastSub" class="mt-0.5 text-[11px] text-slate-600">12% Stock Cap</div>
         </div>
-        <div class="bg-white border border-gray-200 rounded-xl p-3.5">
+        <div class="tilt-card bg-white border border-gray-200 rounded-xl p-3.5">
           <div class="flex items-center justify-between text-[11px] font-medium text-slate-600"><span>Agent Split</span><button type="button" data-jargon="Max Drawdown" aria-expanded="false" aria-controls="jargonBox" aria-label="Explain Max Drawdown" class="jargon-trigger w-5 h-5 rounded-full bg-gray-100 hover:bg-slate-200 text-slate-700 text-[10px] font-mono flex items-center justify-center">?</button></div>
           <div id="statDissent" class="mt-1.5 text-base font-semibold text-slate-900">—</div>
           <div id="statDissentSub" class="mt-0.5 text-[11px] font-mono text-slate-600">Spread: —</div>
         </div>
-        <div class="bg-white border border-gray-200 rounded-xl p-3.5">
+        <div class="tilt-card bg-white border border-gray-200 rounded-xl p-3.5">
           <div class="flex items-center justify-between text-[11px] font-medium text-slate-600"><span>Paper Sharpe</span><button type="button" data-jargon="Sharpe" aria-expanded="false" aria-controls="jargonBox" aria-label="Explain Sharpe Ratio" class="jargon-trigger w-5 h-5 rounded-full bg-gray-100 hover:bg-slate-200 text-slate-700 text-[10px] font-mono flex items-center justify-center">?</button></div>
           <div id="statSharpe" class="mt-1.5 text-base font-mono font-semibold text-emerald-800 tabular-nums">—</div>
           <div id="statSharpeSub" class="mt-0.5 text-[11px] text-slate-600">Max DD: —%</div>
         </div>
-        <div class="bg-white border border-gray-200 rounded-xl p-3.5">
+        <div class="tilt-card bg-white border border-gray-200 rounded-xl p-3.5">
           <div class="flex items-center justify-between text-[11px] font-medium text-slate-600"><span>Threats Blocked</span><span class="text-[10px] font-mono text-slate-600">Firewall</span></div>
           <div id="statThreats" class="mt-1.5 text-base font-mono font-semibold text-slate-900 tabular-nums">0 Quarantined</div>
           <div id="statCleanChunks" class="mt-0.5 text-[11px] text-emerald-800 font-medium">— verified chunks</div>
