@@ -1,19 +1,26 @@
-/* Design tokens, accessibility focus rules, and reduced-motion safeguards for Vektor */
+/* Institutional Obsidian & Frosted-Glass Material System + Accessibility Rules */
 
 :root {
-  --bg-canvas: #FFFFFF;
-  --bg-card: #F9FAFB;
-  --border-crisp: #E5E7EB;
-  --text-primary: #0F172A;
-  --text-muted: #475569;
-  --emerald: #059669;
+  --bg-obsidian: #070B12;
+  --bg-obsidian-glow: #0D131F;
+  --glass-bg: rgba(15, 23, 42, 0.68);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --text-primary: #F8FAFC;
+  --text-muted: #94A3B8;
+  --emerald: #10B981;
   --rose: #E11D48;
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
-body {
-  background-color: var(--bg-canvas);
+body.obsidian-backdrop {
+  background-color: var(--bg-obsidian);
+  background-image:
+    radial-gradient(ellipse 80% 55% at 50% -10%, rgba(16, 185, 129, 0.12) 0%, rgba(13, 19, 31, 0.6) 45%, #070B12 100%),
+    radial-gradient(circle at 85% 25%, rgba(56, 189, 248, 0.08) 0%, transparent 50%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
   color: var(--text-primary);
   font-family: var(--font-sans);
   overflow-x: clip;
@@ -35,10 +42,10 @@ body {
   left: 0.75rem;
   z-index: 60;
   padding: 0.5rem 0.875rem;
-  background-color: var(--text-primary);
-  color: #FFFFFF;
+  background-color: #10B981;
+  color: #020617;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
   border-radius: 0.5rem;
   text-decoration: none;
   transition: top 0.15s ease;
@@ -50,34 +57,61 @@ body {
 
 /* High-visibility keyboard focus indicator */
 :focus-visible {
-  outline: 2px solid var(--text-primary);
+  outline: 2px solid #34D399;
   outline-offset: 2px;
   border-radius: 0.375rem;
 }
 
-/* Global GPU-accelerated cursor ambient glow layer */
+/* Global GPU-accelerated cursor ambient spotlight */
 #cursor-spotlight {
   position: fixed;
   top: 0;
   left: 0;
-  width: 560px;
-  height: 560px;
+  width: 600px;
+  height: 600px;
   border-radius: 9999px;
   pointer-events: none;
   z-index: 1;
   opacity: 0;
   background: radial-gradient(
     circle,
-    rgba(5, 150, 105, 0.08) 0%,
-    rgba(14, 165, 233, 0.05) 42%,
-    rgba(255, 255, 255, 0) 72%
+    rgba(16, 185, 129, 0.1) 0%,
+    rgba(56, 189, 248, 0.06) 40%,
+    rgba(7, 11, 18, 0) 72%
   );
   transform: translate3d(-9999px, -9999px, 0);
-  transition: opacity 240ms ease;
+  transition: opacity 220ms ease;
   will-change: transform, opacity;
 }
 
-/* Specular surface highlight & directional rim lighting beneath cursor */
+/* Frosted-Glass Material System (Apple VisionOS / Institutional HUD) */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 24px 48px -18px rgba(2, 6, 23, 0.78),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.glass-popover {
+  background: rgba(11, 17, 28, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.glass-callout {
+  background: rgba(11, 17, 28, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Pointer-reactive frosted specular rim highlight */
 .spotlight-card {
   position: relative;
   --mx: 50%;
@@ -93,16 +127,16 @@ body {
   border-radius: inherit;
   pointer-events: none;
   opacity: var(--spotlight-opacity);
-  transition: opacity 200ms ease;
+  transition: opacity 220ms ease;
 }
 
 .spotlight-card::before {
   z-index: 1;
   background: radial-gradient(
-    360px circle at var(--mx) var(--my),
-    rgba(5, 150, 105, 0.085),
-    rgba(14, 165, 233, 0.045) 45%,
-    transparent 72%
+    420px circle at var(--mx) var(--my),
+    rgba(16, 185, 129, 0.09),
+    rgba(56, 189, 248, 0.05) 45%,
+    transparent 74%
   );
 }
 
@@ -110,9 +144,9 @@ body {
   z-index: 2;
   padding: 1px;
   background: radial-gradient(
-    240px circle at var(--mx) var(--my),
-    rgba(5, 150, 105, 0.52),
-    rgba(14, 165, 233, 0.34) 45%,
+    260px circle at var(--mx) var(--my),
+    rgba(52, 211, 153, 0.65),
+    rgba(56, 189, 248, 0.35) 45%,
     transparent 75%
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -125,55 +159,25 @@ body {
   z-index: 3;
 }
 
-/* Tactile multi-plane 3D perspective tilt & soft layered elevation */
-.tilt-card {
-  transform-style: preserve-3d;
-  transition: box-shadow 200ms ease-out;
-  will-change: transform;
+/* Interactive 3D Stage Heights */
+.arena-stage {
+  height: 360px;
 }
 
-.tilt-card:hover {
-  box-shadow: 0 14px 28px -12px rgba(15, 23, 42, 0.1), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+.vault-stage {
+  height: 170px;
 }
 
-.parallax-z-20 {
-  transform: translateZ(20px);
-  transform-style: preserve-3d;
+.portfolio-stage {
+  height: 190px;
 }
 
-.parallax-z-30 {
-  transform: translateZ(30px);
-  transform-style: preserve-3d;
-}
-
-/* Upgraded 210x210 3D Signal Core container inside Hero Thesis card */
-.signal-core-wrap {
-  width: 210px;
-  height: 210px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 1.25rem;
-  background: radial-gradient(circle at 50% 50%, rgba(5, 150, 105, 0.07) 0%, rgba(14, 165, 233, 0.03) 45%, rgba(255, 255, 255, 0) 72%);
-  user-select: none;
-}
-
-.signal-core-wrap canvas {
-  width: 210px;
-  height: 210px;
+.arena-stage canvas,
+.vault-stage canvas,
+.portfolio-stage canvas {
+  width: 100%;
+  height: 100%;
   display: block;
-}
-
-/* Transparent 3D Bull & Bear perimeter patrol overlay (~36px outer margin around cards) */
-#boundary-3d-canvas {
-  position: absolute;
-  top: -16px;
-  left: -16px;
-  width: calc(100% + 32px);
-  height: calc(100% + 32px);
-  margin-top: 0 !important;
-  pointer-events: none;
-  z-index: 25;
 }
 
 /* Respect user reduced-motion preferences */
@@ -191,11 +195,5 @@ body {
   .spotlight-card::before,
   .spotlight-card::after {
     display: none !important;
-  }
-
-  .tilt-card,
-  .parallax-z-20,
-  .parallax-z-30 {
-    transform: none !important;
   }
 }
