@@ -332,6 +332,10 @@ function renderResearch(report) {
   renderDebate(report);
   renderQuarantineVault(report);
   pulseSignalCore('emerald');
+  updatePerimeterState({
+    calibratedProb: Number(report.calibrated_prob ?? 0.5),
+    dissentScore: Number(report.dissent_score ?? 0),
+  });
 }
 
 function renderPortfolio(port) {
@@ -463,6 +467,11 @@ async function runFeedInjection(payload) {
     const neutralized = res.quarantined_delta > 0;
     const tone = neutralized ? 'rose' : (res.preset_used === 'real_shock' ? 'amber' : 'emerald');
     pulseSignalCore(tone);
+    if (neutralized) {
+      triggerPerimeterShockwave('rose');
+    } else if (res.preset_used === 'real_shock') {
+      triggerPerimeterShockwave('emerald');
+    }
     const diffEl = document.getElementById('injectDiffCard');
     diffEl.classList.remove('hidden');
     diffEl.innerHTML = `
@@ -1132,10 +1141,530 @@ function initCardTilt() {
   });
 }
 
+const perimeterPatrolState = {
+  calibratedProb: 0.52,
+  dissentScore: 0.15,
+  shockwaves: [],
+  refreshBounds: null,
+};
+
+function updatePerimeterState({ calibratedProb, dissentScore }) {
+  perimeterPatrolState.calibratedProb = Number.isFinite(calibratedProb) ? calibratedProb : 0.5;
+  perimeterPatrolState.dissentScore = Number.isFinite(dissentScore) ? dissentScore : 0;
+  if (typeof perimeterPatrolState.refreshBounds === 'function') {
+    window.requestAnimationFrame(() => perimeterPatrolState.refreshBounds());
+  }
+}
+
+function triggerPerimeterShockwave(tone = 'rose') {
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced || typeof window.THREE === 'undefined') return;
+  perimeterPatrolState.shockwaves.push({
+    progress: 0,
+    colorHex: tone === 'rose' ? 0xe11d48 : 0x059669,
+  });
+}
+
+function addFacetedPart(THREE, parent, geo, mat, edgeHex, edgeOpacity = 0.55) {
+  const mesh = new THREE.Mesh(geo, mat);
+  const edges = new THREE.EdgesGeometry(geo);
+  const line = new THREE.LineSegments(
+    edges,
+    new THREE.LineBasicMaterial({ color: edgeHex, transparent: true, opacity: edgeOpacity })
+  );
+  mesh.add(line);
+  parent.add(mesh);
+  return mesh;
+}
+
+function createBullSculpture(THREE) {
+  const bull = new THREE.Group();
+  const body = new THREE.Group();
+  bull.add(body);
+
+  const emeraldMat = new THREE.MeshStandardMaterial({
+    color: 0x059669,
+    emissive: 0x064e3b,
+    emissiveIntensity: 0.28,
+    roughness: 0.28,
+    metalness: 0.32,
+    flatShading: true,
+  });
+  const slateMat = new THREE.MeshStandardMaterial({
+    color: 0x0f172a,
+    roughness: 0.35,
+    metalness: 0.45,
+    flatShading: true,
+  });
+  const hornMat = new THREE.MeshStandardMaterial({
+    color: 0x34d399,
+    emissive: 0x059669,
+    emissiveIntensity: 0.4,
+    roughness: 0.2,
+    metalness: 0.5,
+    flatShading: true,
+  });
+
+  // Angular torso + raised shoulder hump facing +X
+  const torso = addFacetedPart(THREE, body, new THREE.BoxGeometry(15, 8.5, 9), emeraldMat, 0x34d399, 0.55);
+  torso.position.set(0, 7.5, 0);
+
+  const hump = addFacetedPart(THREE, body, new THREE.DodecahedronGeometry(6.6, 0), emeraldMat, 0x6ee7b7, 0.65);
+  hump.scale.set(1.05, 0.95, 0.88);
+  hump.position.set(4.5, 9.8, 0);
+
+  // Head + curved geometric horns (bobbing pivot)
+  const headPivot = new THREE.Group();
+  headPivot.position.set(8.8, 9.2, 0);
+  body.add(headPivot);
+
+  const head = addFacetedPart(THREE, headPivot, new THREE.BoxGeometry(6.4, 5.6, 6.2), emeraldMat, 0x6ee7b7, 0.65);
+  head.position.set(2.2, -0.4, 0);
+  head.rotation.z = -0.18;
+
+  const snout = addFacetedPart(THREE, headPivot, new THREE.BoxGeometry(3.2, 3.2, 4.4), slateMat, 0x34d399, 0.4);
+  snout.position.set(5.4, -1.4, 0);
+
+  [-1, 1].forEach((side) => {
+    const hornBase = addFacetedPart(THREE, headPivot, new THREE.ConeGeometry(1.3, 6.5, 5), hornMat, 0xa7f3d0, 0.7);
+    hornBase.position.set(2.4, 3.2, side * 3.4);
+    hornBase.rotation.set(side * -0.55, 0, -0.45);
+  });
+
+  // Stride legs
+  const legGeo = new THREE.BoxGeometry(2.3, 6.2, 2.3);
+  const legPositions = [
+    [5.2, 5.4, 3.2],
+    [5.2, 5.4, -3.2],
+    [-5.4, 5.4, 3.2],
+    [-5.4, 5.4, -3.2],
+  ];
+  const legs = legPositions.map(([lx, ly, lz], idx) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(lx, ly, lz);
+    const legMesh = addFacetedPart(THREE, pivot, legGeo, slateMat, 0x34d399, 0.45);
+    legMesh.position.y = -2.8;
+    body.add(pivot);
+    return { pivot, phase: idx % 2 === 0 ? 0 : Math.PI };
+  });
+
+  // Glowing floor aura + PointLight illuminating border underneath
+  const haloMat = new THREE.MeshBasicMaterial({
+    color: 0x10b981,
+    transparent: true,
+    opacity: 0.28,
+    side: THREE.DoubleSide,
+  });
+  const halo = new THREE.Mesh(new THREE.RingGeometry(4, 15, 24), haloMat);
+  halo.rotation.x = -Math.PI / 2;
+  halo.position.y = 0.5;
+  bull.add(halo);
+
+  const light = new THREE.PointLight(0x10b981, 3.2, 145, 1.4);
+  light.position.set(0, 18, 0);
+  bull.add(light);
+
+  return { group: bull, body, headPivot, legs, light, haloMat, emeraldMat };
+}
+
+function createBearSculpture(THREE) {
+  const bear = new THREE.Group();
+  const body = new THREE.Group();
+  bear.add(body);
+
+  const roseMat = new THREE.MeshStandardMaterial({
+    color: 0xe11d48,
+    emissive: 0x881337,
+    emissiveIntensity: 0.26,
+    roughness: 0.3,
+    metalness: 0.3,
+    flatShading: true,
+  });
+  const slateMat = new THREE.MeshStandardMaterial({
+    color: 0x0f172a,
+    emissive: 0x1e293b,
+    emissiveIntensity: 0.15,
+    roughness: 0.35,
+    metalness: 0.48,
+    flatShading: true,
+  });
+
+  // Broad-shouldered torso + low heavy stance facing +X
+  const torso = addFacetedPart(THREE, body, new THREE.DodecahedronGeometry(8.2, 0), slateMat, 0xfb7185, 0.55);
+  torso.scale.set(1.32, 0.85, 0.92);
+  torso.position.set(-1.0, 6.8, 0);
+
+  const shoulders = addFacetedPart(THREE, body, new THREE.DodecahedronGeometry(7.0, 0), roseMat, 0xfda4af, 0.6);
+  shoulders.scale.set(0.98, 0.92, 0.96);
+  shoulders.position.set(4.6, 7.8, 0);
+
+  // Head + slate muzzle + rounded geometric ears
+  const headPivot = new THREE.Group();
+  headPivot.position.set(9.4, 7.6, 0);
+  body.add(headPivot);
+
+  const head = addFacetedPart(THREE, headPivot, new THREE.DodecahedronGeometry(4.8, 0), roseMat, 0xfda4af, 0.65);
+  head.position.set(1.8, 0.2, 0);
+
+  const muzzle = addFacetedPart(THREE, headPivot, new THREE.BoxGeometry(3.6, 3.0, 3.8), slateMat, 0xfb7185, 0.5);
+  muzzle.position.set(4.8, -0.7, 0);
+
+  [-1, 1].forEach((side) => {
+    const ear = addFacetedPart(THREE, headPivot, new THREE.DodecahedronGeometry(1.55, 0), slateMat, 0xfda4af, 0.65);
+    ear.position.set(0.5, 3.6, side * 3.1);
+  });
+
+  // Heavy prowling legs
+  const legGeo = new THREE.BoxGeometry(2.9, 5.4, 2.9);
+  const legPositions = [
+    [5.4, 5.0, 3.6],
+    [5.4, 5.0, -3.6],
+    [-5.8, 5.0, 3.6],
+    [-5.8, 5.0, -3.6],
+  ];
+  const legs = legPositions.map(([lx, ly, lz], idx) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(lx, ly, lz);
+    const legMesh = addFacetedPart(THREE, pivot, legGeo, slateMat, 0xfb7185, 0.45);
+    legMesh.position.y = -2.4;
+    body.add(pivot);
+    return { pivot, phase: idx < 2 ? 0 : Math.PI * 0.7 };
+  });
+
+  const haloMat = new THREE.MeshBasicMaterial({
+    color: 0xe11d48,
+    transparent: true,
+    opacity: 0.28,
+    side: THREE.DoubleSide,
+  });
+  const halo = new THREE.Mesh(new THREE.RingGeometry(4, 15, 24), haloMat);
+  halo.rotation.x = -Math.PI / 2;
+  halo.position.y = 0.5;
+  bear.add(halo);
+
+  const light = new THREE.PointLight(0xe11d48, 3.2, 145, 1.4);
+  light.position.set(0, 18, 0);
+  bear.add(light);
+
+  return { group: bear, body, headPivot, legs, light, haloMat, roseMat };
+}
+
+function createPerimeterTrail(THREE, colorHex, count = 28) {
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 4);
+  const baseColor = new THREE.Color(colorHex);
+  for (let i = 0; i < count; i += 1) {
+    const alpha = Math.pow(1 - i / (count - 1), 1.6) * 0.75;
+    colors[i * 4] = baseColor.r;
+    colors[i * 4 + 1] = baseColor.g;
+    colors[i * 4 + 2] = baseColor.b;
+    colors[i * 4 + 3] = alpha;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 4));
+  const mat = new THREE.LineBasicMaterial({
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.9,
+  });
+  const line = new THREE.Line(geo, mat);
+  line.frustumCulled = false;
+  return { line, geo, mat, history: [], count, baseColor };
+}
+
+function updatePerimeterTrail(trail, x, y, intensityScale = 1.0) {
+  trail.history.unshift({ x, y });
+  if (trail.history.length > trail.count) trail.history.pop();
+  const posAttr = trail.geo.attributes.position;
+  const colAttr = trail.geo.attributes.color;
+  for (let i = 0; i < trail.count; i += 1) {
+    const pt = trail.history[Math.min(i, trail.history.length - 1)] || { x, y };
+    posAttr.setXYZ(i, pt.x, pt.y, 1);
+    const fade = Math.pow(1 - i / (trail.count - 1), 1.55) * Math.min(1, 0.75 * intensityScale);
+    colAttr.setXYZW(i, trail.baseColor.r, trail.baseColor.g, trail.baseColor.b, fade);
+  }
+  posAttr.needsUpdate = true;
+  colAttr.needsUpdate = true;
+}
+
+function initPerimeterPatrol3D() {
+  const canvas = document.getElementById('boundary-3d-canvas');
+  const mainEl = document.getElementById('main-content');
+  if (!canvas || !mainEl || typeof window.THREE === 'undefined') return;
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const THREE = window.THREE;
+  let renderer;
+
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  } catch {
+    return;
+  }
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-400, 400, 300, -300, -400, 400);
+  camera.position.z = 220;
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.95));
+  const topLight = new THREE.DirectionalLight(0xf8fafc, 0.65);
+  topLight.position.set(120, 260, 280);
+  scene.add(topLight);
+
+  // Translucent perimeter rail illuminated by PointLights underneath creatures
+  const trackGeo = new THREE.BufferGeometry();
+  const trackMat = new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.16 });
+  const trackLine = new THREE.LineLoop(trackGeo, trackMat);
+  scene.add(trackLine);
+
+  const glowStripMat = new THREE.MeshStandardMaterial({
+    color: 0xe2e8f0,
+    roughness: 0.35,
+    metalness: 0.2,
+    transparent: true,
+    opacity: 0.25,
+    side: THREE.DoubleSide,
+  });
+  const glowStrips = Array.from({ length: 4 }, () => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), glowStripMat);
+    m.position.z = -1;
+    scene.add(m);
+    return m;
+  });
+
+  const bull = createBullSculpture(THREE);
+  const bear = createBearSculpture(THREE);
+  // Orient 3D models so side-profile (+X travel) faces forward nicely from isometric camera angle
+  bull.group.rotation.x = 0.42;
+  bear.group.rotation.x = 0.42;
+  scene.add(bull.group);
+  scene.add(bear.group);
+
+  const bullTrail = createPerimeterTrail(THREE, 0x059669, 30);
+  const bearTrail = createPerimeterTrail(THREE, 0xe11d48, 30);
+  scene.add(bullTrail.line);
+  scene.add(bearTrail.line);
+
+  // Racing perimeter shockwave mesh
+  const shockGeo = new THREE.BufferGeometry();
+  const shockPositions = new Float32Array(26 * 3);
+  const shockColors = new Float32Array(26 * 4);
+  shockGeo.setAttribute('position', new THREE.BufferAttribute(shockPositions, 3));
+  shockGeo.setAttribute('color', new THREE.BufferAttribute(shockColors, 4));
+  const shockMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95 });
+  const shockLine = new THREE.Line(shockGeo, shockMat);
+  shockLine.visible = false;
+  shockLine.frustumCulled = false;
+  scene.add(shockLine);
+
+  const bounds = { left: -300, right: 300, top: 220, bottom: -220, width: 600, height: 440, perimeter: 2080 };
+
+  const samplePerimeter = (u) => {
+    const s = ((u % 1) + 1) % 1;
+    const w = Math.max(100, bounds.width);
+    const h = Math.max(100, bounds.height);
+    const total = 2 * (w + h);
+    let d = s * total;
+
+    if (d <= w) {
+      return { x: bounds.left + d, y: bounds.top, angle: 0 };
+    }
+    d -= w;
+    if (d <= h) {
+      return { x: bounds.right, y: bounds.top - d, angle: -Math.PI / 2 };
+    }
+    d -= h;
+    if (d <= w) {
+      return { x: bounds.right - d, y: bounds.bottom, angle: -Math.PI };
+    }
+    d -= w;
+    return { x: bounds.left, y: bounds.bottom + d, angle: Math.PI / 2 };
+  };
+
+  const syncBounds = () => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width < 40 || rect.height < 40) return;
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(rect.width, rect.height, false);
+
+    camera.left = -rect.width / 2;
+    camera.right = rect.width / 2;
+    camera.top = rect.height / 2;
+    camera.bottom = -rect.height / 2;
+    camera.updateProjectionMatrix();
+
+    const heroEl = document.querySelector('[aria-labelledby="heroCompany"]');
+    const wsEl = document.querySelector('[aria-label="Research Workspace"]');
+    const topEl = heroEl || mainEl;
+    const botEl = wsEl || mainEl;
+    const topRect = topEl.getBoundingClientRect();
+    const botRect = botEl.getBoundingClientRect();
+
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const outerPad = 14;
+    const safeEdge = 16;
+
+    const minX = -rect.width / 2 + safeEdge;
+    const maxX = rect.width / 2 - safeEdge;
+    const minY = -rect.height / 2 + safeEdge;
+    const maxY = rect.height / 2 - safeEdge;
+
+    bounds.left = Math.max(minX, topRect.left - cx - outerPad);
+    bounds.right = Math.min(maxX, topRect.right - cx + outerPad);
+    bounds.top = Math.min(maxY, cy - (topRect.top - outerPad));
+    bounds.bottom = Math.max(minY, cy - (botRect.bottom + outerPad));
+    bounds.width = Math.max(120, bounds.right - bounds.left);
+    bounds.height = Math.max(120, bounds.top - bounds.bottom);
+
+    const pts = [
+      new THREE.Vector3(bounds.left, bounds.top, -1),
+      new THREE.Vector3(bounds.right, bounds.top, -1),
+      new THREE.Vector3(bounds.right, bounds.bottom, -1),
+      new THREE.Vector3(bounds.left, bounds.bottom, -1),
+    ];
+    trackGeo.setFromPoints(pts);
+
+    // Position the 4 subtle edge strips that catch each creature's PointLight glow
+    const midX = (bounds.left + bounds.right) / 2;
+    const midY = (bounds.top + bounds.bottom) / 2;
+    glowStrips[0].scale.set(bounds.width, 4, 1);
+    glowStrips[0].position.set(midX, bounds.top, -1);
+    glowStrips[1].scale.set(4, bounds.height, 1);
+    glowStrips[1].position.set(bounds.right, midY, -1);
+    glowStrips[2].scale.set(bounds.width, 4, 1);
+    glowStrips[2].position.set(midX, bounds.bottom, -1);
+    glowStrips[3].scale.set(4, bounds.height, 1);
+    glowStrips[3].position.set(bounds.left, midY, -1);
+  };
+
+  perimeterPatrolState.refreshBounds = syncBounds;
+  syncBounds();
+
+  if (typeof window.ResizeObserver !== 'undefined') {
+    const ro = new window.ResizeObserver(() => syncBounds());
+    ro.observe(mainEl);
+  }
+  window.addEventListener('resize', syncBounds, { passive: true });
+
+  const lerpAngle = (cur, target, alpha) => {
+    let diff = ((target - cur + Math.PI) % (Math.PI * 2)) - Math.PI;
+    if (diff < -Math.PI) diff += Math.PI * 2;
+    return cur + diff * alpha;
+  };
+
+  const animateAnimalGait = (animal, stridePhase, strideAmp, surgeScale) => {
+    animal.legs.forEach(({ pivot, phase }) => {
+      pivot.rotation.z = Math.sin(stridePhase + phase) * strideAmp;
+    });
+    animal.body.position.y = Math.abs(Math.sin(stridePhase)) * 1.4;
+    animal.headPivot.rotation.z = Math.sin(stridePhase * 0.5) * 0.12;
+    animal.group.scale.setScalar(surgeScale);
+  };
+
+  if (prefersReduced) {
+    const pBull = samplePerimeter(0.0);
+    const pBear = samplePerimeter(0.5);
+    bull.group.position.set(pBull.x, pBull.y, 8);
+    bull.group.rotation.z = pBull.angle;
+    bear.group.position.set(pBear.x, pBear.y, 8);
+    bear.group.rotation.z = pBear.angle;
+    renderer.render(scene, camera);
+    return;
+  }
+
+  let bullU = 0.0;
+  let bearU = 0.5;
+  let bullAngle = 0;
+  let bearAngle = -Math.PI;
+  let rafId = 0;
+  const clock = new THREE.Clock();
+
+  const animate = () => {
+    rafId = window.requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.elapsedTime;
+
+    const prob = perimeterPatrolState.calibratedProb;
+    const dissent = perimeterPatrolState.dissentScore;
+    const bullishSurge = prob > 0.55;
+    const bearishSurge = prob <= 0.45 || dissent >= 0.25;
+
+    const bullSpeed = bullishSurge ? 0.052 : bearishSurge ? 0.026 : 0.036;
+    const bearSpeed = bearishSurge ? 0.052 : bullishSurge ? 0.026 : 0.036;
+
+    bullU = (bullU + bullSpeed * dt) % 1;
+    bearU = (bearU + bearSpeed * dt) % 1;
+
+    const pBull = samplePerimeter(bullU);
+    const pBear = samplePerimeter(bearU);
+
+    bullAngle = lerpAngle(bullAngle, pBull.angle, 0.22);
+    bearAngle = lerpAngle(bearAngle, pBear.angle, 0.22);
+
+    bull.group.position.set(pBull.x, pBull.y, 10);
+    bull.group.rotation.z = bullAngle;
+    bear.group.position.set(pBear.x, pBear.y, 10);
+    bear.group.rotation.z = bearAngle;
+
+    const bullGlow = bullishSurge ? 1.55 : 0.9;
+    const bearGlow = bearishSurge ? 1.55 : 0.9;
+    bull.light.intensity = 2.8 * bullGlow;
+    bear.light.intensity = 2.8 * bearGlow;
+    bull.haloMat.opacity = Math.min(0.55, 0.26 * bullGlow);
+    bear.haloMat.opacity = Math.min(0.55, 0.26 * bearGlow);
+    bull.emeraldMat.emissiveIntensity = bullishSurge ? 0.48 : 0.24;
+    bear.roseMat.emissiveIntensity = bearishSurge ? 0.48 : 0.24;
+
+    animateAnimalGait(bull, t * (bullishSurge ? 10 : 7), 0.42, bullishSurge ? 1.1 : 1.0);
+    animateAnimalGait(bear, t * (bearishSurge ? 9.5 : 6.5), 0.36, bearishSurge ? 1.1 : 1.0);
+
+    updatePerimeterTrail(bullTrail, pBull.x, pBull.y, bullGlow);
+    updatePerimeterTrail(bearTrail, pBear.x, pBear.y, bearGlow);
+
+    // Racing crimson/emerald perimeter shockwave on live feed threat neutralization
+    if (perimeterPatrolState.shockwaves.length > 0) {
+      const sw = perimeterPatrolState.shockwaves[0];
+      sw.progress += dt * 1.15;
+      if (sw.progress >= 1.25) {
+        perimeterPatrolState.shockwaves.shift();
+        shockLine.visible = false;
+      } else {
+        shockLine.visible = true;
+        const c = new THREE.Color(sw.colorHex);
+        const fadeOut = sw.progress > 1 ? Math.max(0, 1 - (sw.progress - 1) * 4) : 1;
+        const span = 0.22;
+        for (let i = 0; i < 26; i += 1) {
+          const frac = i / 25;
+          const pt = samplePerimeter(sw.progress - frac * span);
+          shockPositions[i * 3] = pt.x;
+          shockPositions[i * 3 + 1] = pt.y;
+          shockPositions[i * 3 + 2] = 6;
+          const alpha = (1 - frac) * fadeOut;
+          shockColors[i * 4] = c.r;
+          shockColors[i * 4 + 1] = c.g;
+          shockColors[i * 4 + 2] = c.b;
+          shockColors[i * 4 + 3] = alpha;
+        }
+        shockGeo.attributes.position.needsUpdate = true;
+        shockGeo.attributes.color.needsUpdate = true;
+      }
+    }
+
+    renderer.render(scene, camera);
+  };
+
+  animate();
+  window.addEventListener('beforeunload', () => window.cancelAnimationFrame(rafId), { once: true });
+}
+
 (async function init() {
   bindEventHandlers();
   initCursorSpotlight();
   initSignalCore3D();
+  initPerimeterPatrol3D();
   initCardTilt();
   await loadCompanies();
   await Promise.all([loadResearch(state.ticker), loadPortfolio(), loadJargon(state.lang)]);

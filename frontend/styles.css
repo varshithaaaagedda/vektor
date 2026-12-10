@@ -16,6 +16,7 @@ body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-sans);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -161,6 +162,18 @@ body {
   width: 210px;
   height: 210px;
   display: block;
+}
+
+/* Transparent 3D Bull & Bear perimeter patrol overlay (~36px outer margin around cards) */
+#boundary-3d-canvas {
+  position: absolute;
+  top: -16px;
+  left: -16px;
+  width: calc(100% + 32px);
+  height: calc(100% + 32px);
+  margin-top: 0 !important;
+  pointer-events: none;
+  z-index: 25;
 }
 
 /* Respect user reduced-motion preferences */
