@@ -22,6 +22,49 @@ const LANG_LOCALE = { en: 'en-IN', hi: 'hi-IN', ml: 'ml-IN', ta: 'ta-IN' };
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+const THEME_PRESETS = {
+  copper: { accentHex: 0xd98a4e, plinthHex: 0x13171d, ringClass: 'ring-[#D98A4E]' },
+  indigo: { accentHex: 0x6366f1, plinthHex: 0x111626, ringClass: 'ring-[#6366F1]' },
+  sand: { accentHex: 0xb45309, plinthHex: 0x1a2029, ringClass: 'ring-[#B45309]' },
+  vermilion: { accentHex: 0xe04f33, plinthHex: 0x191214, ringClass: 'ring-[#E04F33]' },
+};
+
+const themeState = {
+  preset: 'copper',
+  accentHex: THEME_PRESETS.copper.accentHex,
+  plinthHex: THEME_PRESETS.copper.plinthHex,
+  arenaRefs: null,
+  portLight: null,
+};
+
+function applyThemePreset(name) {
+  const cfg = THEME_PRESETS[name] || THEME_PRESETS.copper;
+  const resolved = THEME_PRESETS[name] ? name : 'copper';
+  themeState.preset = resolved;
+  themeState.accentHex = cfg.accentHex;
+  themeState.plinthHex = cfg.plinthHex;
+  document.documentElement.dataset.theme = resolved;
+
+  document.querySelectorAll('[data-theme-preset]').forEach(btn => {
+    const active = btn.dataset.themePreset === resolved;
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btn.classList.toggle('ring-2', active);
+    btn.classList.toggle('ring-offset-1', active);
+    btn.classList.toggle('opacity-75', !active);
+    Object.values(THEME_PRESETS).forEach(p => btn.classList.remove(p.ringClass));
+    if (active) btn.classList.add(cfg.ringClass);
+  });
+
+  if (themeState.arenaRefs && typeof window.THREE !== 'undefined') {
+    themeState.arenaRefs.plinthMat.color.setHex(cfg.plinthHex);
+    themeState.arenaRefs.gyroMat.color.setHex(cfg.accentHex);
+    themeState.arenaRefs.cursorLight.color.setHex(cfg.accentHex);
+  }
+  if (themeState.portLight && typeof window.THREE !== 'undefined') {
+    themeState.portLight.color.setHex(cfg.accentHex);
+  }
+}
+
 async function apiFetch(url, options = {}) {
   const resp = await fetch(url, options);
   if (!resp.ok) {
@@ -347,6 +390,10 @@ function renderResearch(report) {
   renderQuarantineVault(report);
   syncArenaReportState(report);
   syncVaultState(threats, false);
+  updatePerimeterState({
+    calibratedProb: Number(report.calibrated_prob ?? 0.5),
+    dissentScore: Number(report.dissent_score ?? 0),
+  });
 }
 
 function renderPortfolio(port) {
@@ -479,6 +526,11 @@ async function runFeedInjection(payload) {
     const sign = Number(res.prob_diff) > 0 ? '+' : '';
     const neutralized = res.quarantined_delta > 0;
     syncVaultState((res.report.quarantined_items || []).length, neutralized);
+    if (neutralized) {
+      triggerPerimeterShockwave('rose');
+    } else if (res.preset_used === 'real_shock' || res.prob_diff !== 0) {
+      triggerPerimeterShockwave('emerald');
+    }
 
     const diffEl = document.getElementById('injectDiffCard');
     diffEl.classList.remove('hidden');
@@ -559,11 +611,17 @@ function bindEventHandlers() {
         const active = b.dataset.lang === state.lang;
         b.setAttribute('aria-pressed', active ? 'true' : 'false');
         b.className = `lang-btn px-2 py-1 rounded-md font-medium ${
-          active ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-white'
+          active ? 'theme-accent-btn' : 'theme-muted hover:opacity-100'
         }`;
       });
       renderBriefText();
       await loadJargon(state.lang);
+    });
+  });
+
+  document.querySelectorAll('[data-theme-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      applyThemePreset(btn.dataset.themePreset);
     });
   });
 
@@ -1160,15 +1218,16 @@ function initSignalArena3D() {
   coreGroup.add(crystal);
 
   const brushedMetalA = new THREE.MeshStandardMaterial({
-    color: 0x94a3b8,
-    metalness: 0.88,
+    color: themeState.accentHex,
+    metalness: 0.85,
     roughness: 0.22,
   });
   const brushedMetalB = new THREE.MeshStandardMaterial({
-    color: 0x10b981,
+    color: 0x2bb673,
     metalness: 0.8,
     roughness: 0.26,
   });
+  themeState.arenaRefs = { plinthMat, rimRing, gyroMat: brushedMetalA, cursorLight };
   const gyroA = new THREE.Mesh(new THREE.TorusGeometry(1.24, 0.032, 16, 72), brushedMetalA);
   gyroA.rotation.set(Math.PI / 3, 0.3, 0);
   coreGroup.add(gyroA);
@@ -1297,16 +1356,19 @@ function initSignalArena3D() {
     });
   };
 
-  const emeraldCol = new THREE.Color(0x10b981);
-  const skyCol = new THREE.Color(0x0ea5e9);
-  const roseCol = new THREE.Color(0xe11d48);
+  const emeraldCol = new THREE.Color(0x2bb673);
+  const copperCol = new THREE.Color(themeState.accentHex);
+  const roseCol = new THREE.Color(0xe05263);
 
   const applyThemeColors = () => {
+    copperCol.setHex(themeState.accentHex);
     const p = arenaState.calibratedProb;
-    const targetCol = p >= 0.55 ? emeraldCol : p <= 0.44 ? roseCol : skyCol;
+    const targetCol = p >= 0.55 ? emeraldCol : p <= 0.44 ? roseCol : copperCol;
     crystalMat.color.lerp(targetCol, 0.08);
     brushedMetalB.color.lerp(targetCol, 0.08);
+    brushedMetalA.color.lerp(copperCol, 0.1);
     rimRing.material.color.lerp(targetCol, 0.08);
+    cursorLight.color.lerp(copperCol, 0.06);
     bull.material.emissiveIntensity = 0.2 + arenaState.bullConf * 0.55;
     bear.material.emissiveIntensity = 0.2 + arenaState.bearConf * 0.55;
   };
@@ -1575,9 +1637,10 @@ function initPortfolioRing3D() {
   camera.lookAt(0, 0, 0);
 
   scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-  const pLight = new THREE.PointLight(0x38bdf8, 4.5, 12);
+  const pLight = new THREE.PointLight(themeState.accentHex, 4.5, 12);
   pLight.position.set(2.2, 3, 2.5);
   scene.add(pLight);
+  themeState.portLight = pLight;
 
   const group = new THREE.Group();
   group.rotation.x = 0.18;
@@ -1615,12 +1678,385 @@ function initPortfolioRing3D() {
   window.addEventListener('beforeunload', () => window.cancelAnimationFrame(rafId), { once: true });
 }
 
+/* ============================================================================
+ * 4. 3D Boundary Patrol (#boundary-3d-canvas) & Multi-Plane Card Tilt
+ * ============================================================================ */
+const perimeterPatrolState = {
+  calibratedProb: 0.55,
+  dissentScore: 0.15,
+  shockwaves: [],
+  refreshBounds: null,
+};
+
+function updatePerimeterState({ calibratedProb, dissentScore }) {
+  perimeterPatrolState.calibratedProb = Number.isFinite(calibratedProb) ? calibratedProb : 0.5;
+  perimeterPatrolState.dissentScore = Number.isFinite(dissentScore) ? dissentScore : 0;
+  if (typeof perimeterPatrolState.refreshBounds === 'function') {
+    window.requestAnimationFrame(() => perimeterPatrolState.refreshBounds());
+  }
+}
+
+function triggerPerimeterShockwave(tone = 'rose') {
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced || typeof window.THREE === 'undefined') return;
+  perimeterPatrolState.shockwaves.push({
+    progress: 0,
+    colorHex: tone === 'rose' ? 0xe05263 : 0x2bb673,
+  });
+}
+
+function createRunnerMesh(THREE, primaryHex, trimHex, isBull) {
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  root.add(body);
+
+  const primaryMat = new THREE.MeshStandardMaterial({
+    color: primaryHex,
+    emissive: primaryHex,
+    emissiveIntensity: 0.25,
+    roughness: 0.28,
+    metalness: 0.35,
+    flatShading: true,
+  });
+  const trimMat = new THREE.MeshStandardMaterial({
+    color: trimHex,
+    roughness: 0.32,
+    metalness: 0.45,
+    flatShading: true,
+  });
+
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(14, 7.5, 8.5), primaryMat);
+  torso.position.set(0, 7, 0);
+  addArenaEdgeOverlay(THREE, torso, trimHex, 0.55);
+  body.add(torso);
+
+  const shoulder = new THREE.Mesh(new THREE.DodecahedronGeometry(isBull ? 5.8 : 6.2, 0), isBull ? primaryMat : trimMat);
+  shoulder.position.set(4, 8.6, 0);
+  addArenaEdgeOverlay(THREE, shoulder, primaryHex, 0.5);
+  body.add(shoulder);
+
+  const headPivot = new THREE.Group();
+  headPivot.position.set(8.2, 8.2, 0);
+  body.add(headPivot);
+
+  const head = new THREE.Mesh(new THREE.DodecahedronGeometry(4.4, 0), primaryMat);
+  head.position.set(1.6, 0, 0);
+  headPivot.add(head);
+
+  if (isBull) {
+    [-1, 1].forEach(side => {
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(1.2, 5.5, 5), trimMat);
+      horn.position.set(2.2, 2.8, side * 2.8);
+      horn.rotation.set(side * -0.5, 0, -0.42);
+      headPivot.add(horn);
+    });
+  } else {
+    [-1, 1].forEach(side => {
+      const ear = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4, 0), trimMat);
+      ear.position.set(0.5, 3.1, side * 2.6);
+      headPivot.add(ear);
+    });
+  }
+
+  const legGeo = new THREE.BoxGeometry(2.4, 5.5, 2.4);
+  const legs = [
+    [4.6, 4.8, 2.8],
+    [4.6, 4.8, -2.8],
+    [-4.8, 4.8, 2.8],
+    [-4.8, 4.8, -2.8],
+  ].map(([lx, ly, lz], idx) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(lx, ly, lz);
+    const legMesh = new THREE.Mesh(legGeo, trimMat);
+    legMesh.position.y = -2.4;
+    pivot.add(legMesh);
+    body.add(pivot);
+    return { pivot, phase: idx % 2 === 0 ? 0 : Math.PI };
+  });
+
+  const haloMat = new THREE.MeshBasicMaterial({
+    color: primaryHex,
+    transparent: true,
+    opacity: 0.3,
+    side: THREE.DoubleSide,
+  });
+  const halo = new THREE.Mesh(new THREE.RingGeometry(4, 14, 24), haloMat);
+  halo.rotation.x = -Math.PI / 2;
+  halo.position.y = 0.5;
+  root.add(halo);
+
+  const light = new THREE.PointLight(primaryHex, 3.0, 140, 1.4);
+  light.position.set(0, 16, 0);
+  root.add(light);
+
+  return { group: root, body, headPivot, legs, light, haloMat, material: primaryMat };
+}
+
+function initPerimeterPatrol3D() {
+  const canvas = document.getElementById('boundary-3d-canvas');
+  const mainEl = document.getElementById('main-content');
+  if (!canvas || !mainEl || typeof window.THREE === 'undefined') return;
+
+  const THREE = window.THREE;
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  } catch {
+    return;
+  }
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-400, 400, 300, -300, -400, 400);
+  camera.position.z = 220;
+  scene.add(new THREE.AmbientLight(0xffffff, 0.95));
+
+  const trackGeo = new THREE.BufferGeometry();
+  const trackLine = new THREE.LineLoop(
+    trackGeo,
+    new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.2 })
+  );
+  scene.add(trackLine);
+
+  const bull = createRunnerMesh(THREE, 0x2bb673, 0x6ee7b7, true);
+  const bear = createRunnerMesh(THREE, 0xe05263, 0x13171d, false);
+  bull.group.rotation.x = 0.42;
+  bear.group.rotation.x = 0.42;
+  scene.add(bull.group);
+  scene.add(bear.group);
+
+  const createTrail = colorHex => {
+    const count = 26;
+    const pos = new Float32Array(count * 3);
+    const col = new Float32Array(count * 4);
+    const c = new THREE.Color(colorHex);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 4));
+    const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true }));
+    line.frustumCulled = false;
+    scene.add(line);
+    return { geo, c, history: [], count };
+  };
+
+  const bullTrail = createTrail(0x2bb673);
+  const bearTrail = createTrail(0xe05263);
+
+  const updateTrail = (tr, x, y, scale) => {
+    tr.history.unshift({ x, y });
+    if (tr.history.length > tr.count) tr.history.pop();
+    const p = tr.geo.attributes.position;
+    const cl = tr.geo.attributes.color;
+    for (let i = 0; i < tr.count; i += 1) {
+      const pt = tr.history[Math.min(i, tr.history.length - 1)] || { x, y };
+      p.setXYZ(i, pt.x, pt.y, 1);
+      cl.setXYZW(i, tr.c.r, tr.c.g, tr.c.b, Math.pow(1 - i / (tr.count - 1), 1.6) * Math.min(1, 0.78 * scale));
+    }
+    p.needsUpdate = true;
+    cl.needsUpdate = true;
+  };
+
+  const shockGeo = new THREE.BufferGeometry();
+  const shockPos = new Float32Array(26 * 3);
+  const shockCol = new Float32Array(26 * 4);
+  shockGeo.setAttribute('position', new THREE.BufferAttribute(shockPos, 3));
+  shockGeo.setAttribute('color', new THREE.BufferAttribute(shockCol, 4));
+  const shockLine = new THREE.Line(shockGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true }));
+  shockLine.visible = false;
+  shockLine.frustumCulled = false;
+  scene.add(shockLine);
+
+  const bounds = { left: -300, right: 300, top: 220, bottom: -220, width: 600, height: 440 };
+  const samplePerimeter = u => {
+    const s = ((u % 1) + 1) % 1;
+    const w = Math.max(100, bounds.width);
+    const h = Math.max(100, bounds.height);
+    let d = s * 2 * (w + h);
+    if (d <= w) return { x: bounds.left + d, y: bounds.top, angle: 0 };
+    d -= w;
+    if (d <= h) return { x: bounds.right, y: bounds.top - d, angle: -Math.PI / 2 };
+    d -= h;
+    if (d <= w) return { x: bounds.right - d, y: bounds.bottom, angle: -Math.PI };
+    d -= w;
+    return { x: bounds.left, y: bounds.bottom + d, angle: Math.PI / 2 };
+  };
+
+  const syncBounds = () => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width < 40 || rect.height < 40) return;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(rect.width, rect.height, false);
+    camera.left = -rect.width / 2;
+    camera.right = rect.width / 2;
+    camera.top = rect.height / 2;
+    camera.bottom = -rect.height / 2;
+    camera.updateProjectionMatrix();
+
+    const gridEl = mainEl.querySelector('.grid');
+    const targetRect = (gridEl || mainEl).getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const pad = 12;
+
+    bounds.left = Math.max(-rect.width / 2 + 14, targetRect.left - cx - pad);
+    bounds.right = Math.min(rect.width / 2 - 14, targetRect.right - cx + pad);
+    bounds.top = Math.min(rect.height / 2 - 14, cy - (targetRect.top - pad));
+    bounds.bottom = Math.max(-rect.height / 2 + 14, cy - (targetRect.bottom + pad));
+    bounds.width = Math.max(120, bounds.right - bounds.left);
+    bounds.height = Math.max(120, bounds.top - bounds.bottom);
+
+    trackGeo.setFromPoints([
+      new THREE.Vector3(bounds.left, bounds.top, -1),
+      new THREE.Vector3(bounds.right, bounds.top, -1),
+      new THREE.Vector3(bounds.right, bounds.bottom, -1),
+      new THREE.Vector3(bounds.left, bounds.bottom, -1),
+    ]);
+  };
+
+  perimeterPatrolState.refreshBounds = syncBounds;
+  syncBounds();
+  if (typeof window.ResizeObserver !== 'undefined') {
+    new window.ResizeObserver(syncBounds).observe(mainEl);
+  }
+  window.addEventListener('resize', syncBounds, { passive: true });
+
+  const lerpAngle = (cur, target, a) => {
+    let diff = ((target - cur + Math.PI) % (Math.PI * 2)) - Math.PI;
+    if (diff < -Math.PI) diff += Math.PI * 2;
+    return cur + diff * a;
+  };
+
+  if (prefersReduced) {
+    const pB = samplePerimeter(0.0);
+    const pR = samplePerimeter(0.5);
+    bull.group.position.set(pB.x, pB.y, 10);
+    bull.group.rotation.z = pB.angle;
+    bear.group.position.set(pR.x, pR.y, 10);
+    bear.group.rotation.z = pR.angle;
+    renderer.render(scene, camera);
+    return;
+  }
+
+  let bullU = 0.0;
+  let bearU = 0.5;
+  let bullA = 0;
+  let bearA = -Math.PI;
+  let rafId = 0;
+  const clock = new THREE.Clock();
+
+  const animate = () => {
+    rafId = window.requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.elapsedTime;
+    const prob = perimeterPatrolState.calibratedProb;
+    const dissent = perimeterPatrolState.dissentScore;
+    const bullish = prob > 0.55;
+    const bearish = prob <= 0.45 || dissent >= 0.25;
+
+    bullU = (bullU + (bullish ? 0.048 : bearish ? 0.024 : 0.034) * dt) % 1;
+    bearU = (bearU + (bearish ? 0.048 : bullish ? 0.024 : 0.034) * dt) % 1;
+
+    const pB = samplePerimeter(bullU);
+    const pR = samplePerimeter(bearU);
+    bullA = lerpAngle(bullA, pB.angle, 0.22);
+    bearA = lerpAngle(bearA, pR.angle, 0.22);
+
+    bull.group.position.set(pB.x, pB.y, 10);
+    bull.group.rotation.z = bullA;
+    bear.group.position.set(pR.x, pR.y, 10);
+    bear.group.rotation.z = bearA;
+
+    const bGlow = bullish ? 1.55 : 0.9;
+    const rGlow = bearish ? 1.55 : 0.9;
+    bull.light.intensity = 2.8 * bGlow;
+    bear.light.intensity = 2.8 * rGlow;
+    bull.haloMat.opacity = Math.min(0.55, 0.26 * bGlow);
+    bear.haloMat.opacity = Math.min(0.55, 0.26 * rGlow);
+    bull.legs.forEach(({ pivot, phase }) => { pivot.rotation.z = Math.sin(t * 9 + phase) * 0.4; });
+    bear.legs.forEach(({ pivot, phase }) => { pivot.rotation.z = Math.sin(t * 8.5 + phase) * 0.35; });
+
+    updateTrail(bullTrail, pB.x, pB.y, bGlow);
+    updateTrail(bearTrail, pR.x, pR.y, rGlow);
+
+    if (perimeterPatrolState.shockwaves.length > 0) {
+      const sw = perimeterPatrolState.shockwaves[0];
+      sw.progress += dt * 1.15;
+      if (sw.progress >= 1.25) {
+        perimeterPatrolState.shockwaves.shift();
+        shockLine.visible = false;
+      } else {
+        shockLine.visible = true;
+        const c = new THREE.Color(sw.colorHex);
+        const fade = sw.progress > 1 ? Math.max(0, 1 - (sw.progress - 1) * 4) : 1;
+        for (let i = 0; i < 26; i += 1) {
+          const frac = i / 25;
+          const pt = samplePerimeter(sw.progress - frac * 0.22);
+          shockPos[i * 3] = pt.x;
+          shockPos[i * 3 + 1] = pt.y;
+          shockPos[i * 3 + 2] = 6;
+          shockCol[i * 4] = c.r;
+          shockCol[i * 4 + 1] = c.g;
+          shockCol[i * 4 + 2] = c.b;
+          shockCol[i * 4 + 3] = (1 - frac) * fade;
+        }
+        shockGeo.attributes.position.needsUpdate = true;
+        shockGeo.attributes.color.needsUpdate = true;
+      }
+    }
+
+    renderer.render(scene, camera);
+  };
+  animate();
+  window.addEventListener('beforeunload', () => window.cancelAnimationFrame(rafId), { once: true });
+}
+
+function initCardTilt() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const maxTilt = 4.5;
+  document.querySelectorAll('.tilt-card').forEach(card => {
+    let targetX = 0;
+    let targetY = 0;
+    let curX = 0;
+    let curY = 0;
+    let rafId = 0;
+
+    const tick = () => {
+      curX += (targetX - curX) * 0.14;
+      curY += (targetY - curY) * 0.14;
+      if (Math.abs(curX) > 0.01 || Math.abs(curY) > 0.01 || Math.abs(targetX) > 0.01 || Math.abs(targetY) > 0.01) {
+        card.style.transform = `perspective(1100px) rotateX(${curX.toFixed(2)}deg) rotateY(${curY.toFixed(2)}deg)`;
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        card.style.transform = 'perspective(1100px) rotateX(0deg) rotateY(0deg)';
+        rafId = 0;
+      }
+    };
+
+    card.addEventListener('pointermove', event => {
+      if (event.pointerType === 'touch') return;
+      const rect = card.getBoundingClientRect();
+      targetX = -((event.clientY - rect.top) / rect.height - 0.5) * maxTilt * 2;
+      targetY = ((event.clientX - rect.left) / rect.width - 0.5) * maxTilt * 2;
+      if (!rafId) rafId = window.requestAnimationFrame(tick);
+    });
+
+    card.addEventListener('pointerleave', () => {
+      targetX = 0;
+      targetY = 0;
+      if (!rafId) rafId = window.requestAnimationFrame(tick);
+    });
+  });
+}
+
 (async function init() {
+  applyThemePreset('copper');
   bindEventHandlers();
   initCursorSpotlight();
   initSignalArena3D();
   initVault3D();
   initPortfolioRing3D();
+  initPerimeterPatrol3D();
+  initCardTilt();
   await loadCompanies();
   await Promise.all([loadResearch(state.ticker), loadPortfolio(), loadJargon(state.lang)]);
 })();

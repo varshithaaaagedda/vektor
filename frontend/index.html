@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="copper">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,104 +12,110 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
-<body class="obsidian-backdrop text-slate-100 min-h-screen pb-40">
+<body class="copper-desk min-h-screen pb-40">
   <div id="cursor-spotlight" aria-hidden="true"></div>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <header class="sticky top-0 z-30 bg-[#070B12]/85 backdrop-blur-xl border-b border-white/10">
+  <header class="theme-header sticky top-0 z-30 backdrop-blur-xl">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="flex items-center gap-2.5">
-          <div aria-hidden="true" class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-slate-900 border border-white/20 text-white flex items-center justify-center font-mono text-xs font-bold shadow-lg">V</div>
-          <span class="text-lg font-semibold tracking-widest text-white">VEKTOR</span>
+          <div aria-hidden="true" class="theme-logo w-8 h-8 rounded-lg flex items-center justify-center font-mono text-xs font-bold shadow-lg">V</div>
+          <span class="text-lg font-semibold tracking-widest theme-text">VEKTOR</span>
         </div>
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
-          <span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>Live NSE Feed
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bull-badge">
+          <span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-[#2BB673] animate-pulse"></span>Live NSE Feed
         </span>
         <div>
           <label for="tickerSelect" class="sr-only">Select NSE Ticker</label>
-          <select id="tickerSelect" aria-label="Select NSE Ticker" class="ml-1 px-3 py-1.5 text-xs font-mono font-medium bg-slate-900/90 border border-white/15 rounded-lg text-slate-100">
+          <select id="tickerSelect" aria-label="Select NSE Ticker" class="theme-input ml-1 px-3 py-1.5 text-xs font-mono font-medium rounded-lg">
             <option value="RELIANCE.NS">RELIANCE.NS</option><option value="TCS.NS">TCS.NS</option><option value="HDFCBANK.NS">HDFCBANK.NS</option><option value="INFY.NS">INFY.NS</option><option value="ICICIBANK.NS">ICICIBANK.NS</option>
           </select>
         </div>
       </div>
-      <div class="flex items-center gap-2 relative">
-        <span id="guardPill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-900/80 text-slate-200 border border-white/15"><svg aria-hidden="true" class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg><span id="guardPillText">2FA Guard · Paper Mode</span></span>
-        <button id="telemetryPill" type="button" aria-expanded="false" aria-controls="telemetryPopover" aria-label="Toggle stage telemetry and cost breakdown" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono font-medium bg-slate-900/80 hover:bg-slate-800 text-slate-100 border border-white/15 transition"><span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-sky-400"></span><span id="telemetryPillText">₹0.00 · 0.0s</span></button>
+      <div class="flex items-center gap-2 flex-wrap relative">
+        <div id="themeSwitcher" role="group" aria-label="Theme preset switcher" class="theme-elevated inline-flex items-center gap-1 rounded-full p-1">
+          <button type="button" data-theme-preset="copper" aria-pressed="true" aria-label="Sovereign Copper theme" title="Copper" class="theme-swatch w-4 h-4 rounded-full bg-[#D98A4E] ring-2 ring-offset-1 ring-[#D98A4E]"></button>
+          <button type="button" data-theme-preset="indigo" aria-pressed="false" aria-label="Indigo terminal theme" title="Indigo" class="theme-swatch w-4 h-4 rounded-full bg-[#6366F1] opacity-75 hover:opacity-100"></button>
+          <button type="button" data-theme-preset="sand" aria-pressed="false" aria-label="Warm Sand light theme" title="Sand" class="theme-swatch w-4 h-4 rounded-full bg-[#E6D5B8] opacity-75 hover:opacity-100"></button>
+          <button type="button" data-theme-preset="vermilion" aria-pressed="false" aria-label="Vermilion desk theme" title="Vermilion" class="theme-swatch w-4 h-4 rounded-full bg-[#E04F33] opacity-75 hover:opacity-100"></button>
+        </div>
+        <span id="guardPill" class="theme-elevated inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium"><svg aria-hidden="true" class="w-3.5 h-3.5 text-[#2BB673]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg><span id="guardPillText">2FA Guard · Paper Mode</span></span>
+        <button id="telemetryPill" type="button" aria-expanded="false" aria-controls="telemetryPopover" aria-label="Toggle stage telemetry and cost breakdown" class="theme-elevated inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono font-medium transition"><span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-[#D98A4E]"></span><span id="telemetryPillText">₹0.00 · 0.0s</span></button>
         <div id="telemetryPopover" role="region" aria-label="Stage telemetry and token cost" class="hidden glass-popover absolute right-0 top-10 w-80 rounded-xl p-4 z-40 text-xs">
-          <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-white/10"><span class="font-semibold text-white">Stage Telemetry &amp; Cost</span><span id="telemetryModeBadge" class="font-mono px-2 py-0.5 rounded bg-slate-800 text-emerald-300 border border-white/10">fallback</span></div>
-          <div class="space-y-2 text-slate-300">
-            <div class="flex justify-between"><span>Firewall Screen</span><span id="telFirewall" class="font-mono text-white">0.0 ms · ₹0.00</span></div>
-            <div class="flex justify-between"><span>Quant Base Model</span><span id="telQuant" class="font-mono text-white">0.0 ms · ₹0.00</span></div>
-            <div class="flex justify-between"><span>Gemini 3.8 Flash</span><span id="telLlm" class="font-mono text-white">0.0 ms · ₹0.00</span></div>
-            <div class="pt-2 border-t border-white/10 flex justify-between text-[11px] text-slate-400"><span id="telTokens">Tokens: 0 in / 0 out</span><span id="telTotal" class="font-mono font-medium text-emerald-300">Total: 0.0 ms</span></div>
+          <div class="flex items-center justify-between mb-2.5 pb-2 border-b theme-divider"><span class="font-semibold theme-text">Stage Telemetry &amp; Cost</span><span id="telemetryModeBadge" class="font-mono px-2 py-0.5 rounded theme-elevated text-[#2BB673]">fallback</span></div>
+          <div class="space-y-2 theme-muted">
+            <div class="flex justify-between"><span>Firewall Screen</span><span id="telFirewall" class="font-mono theme-text">0.0 ms · ₹0.00</span></div>
+            <div class="flex justify-between"><span>Quant Base Model</span><span id="telQuant" class="font-mono theme-text">0.0 ms · ₹0.00</span></div>
+            <div class="flex justify-between"><span>Gemini 3.8 Flash</span><span id="telLlm" class="font-mono theme-text">0.0 ms · ₹0.00</span></div>
+            <div class="pt-2 border-t theme-divider flex justify-between text-[11px]"><span id="telTokens">Tokens: 0 in / 0 out</span><span id="telTotal" class="font-mono font-medium text-[#2BB673]">Total: 0.0 ms</span></div>
           </div>
         </div>
       </div>
     </div>
-    <div class="bg-slate-950/75 border-t border-white/10"><div class="max-w-7xl mx-auto px-4 sm:px-6 py-1.5 text-[11px] text-slate-300 flex flex-wrap items-center justify-between gap-2"><span>Educational research only · Not SEBI investment advice · Paper trades only · Data cited from Yahoo Finance (.NS) &amp; NSE feeds.</span><span id="citationBadge" class="font-mono text-emerald-300 font-medium">100% Citations Verified</span></div></div>
+    <div class="theme-subbar"><div class="max-w-7xl mx-auto px-4 sm:px-6 py-1.5 text-[11px] theme-muted flex flex-wrap items-center justify-between gap-2"><span>Educational research only · Not SEBI investment advice · Paper trades only · Data cited from Yahoo Finance (.NS) &amp; NSE feeds.</span><span id="citationBadge" class="font-mono text-[#2BB673] font-medium">100% Citations Verified</span></div></div>
   </header>
 
-  <main id="main-content" tabindex="-1" class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
+  <main id="main-content" tabindex="-1" class="relative max-w-7xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
     <div id="statusBanner" role="status" aria-live="polite" class="hidden rounded-xl border px-4 py-2.5 text-xs flex items-center justify-between"></div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       <div class="lg:col-span-7 space-y-5">
-        <section aria-labelledby="heroCompany" class="glass-panel spotlight-card rounded-2xl p-5 space-y-4">
-          <div class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-white/10">
+        <section aria-labelledby="heroCompany" class="tilt-card glass-panel spotlight-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b theme-divider" style="transform-style: preserve-3d;">
             <div>
               <div class="flex items-center gap-2.5 flex-wrap">
-                <h1 id="heroCompany" class="text-xl sm:text-2xl font-semibold tracking-tight text-white">Reliance Industries Limited</h1>
-                <span id="heroSector" class="px-2 py-0.5 rounded-md text-xs font-medium bg-white/10 border border-white/15 text-slate-200">Energy</span>
+                <h1 id="heroCompany" class="text-xl sm:text-2xl font-semibold tracking-tight theme-text">Reliance Industries Limited</h1>
+                <span id="heroSector" class="theme-elevated px-2 py-0.5 rounded-md text-xs font-medium">Energy</span>
               </div>
-              <div class="mt-2.5 flex items-baseline gap-3 flex-wrap">
-                <span id="heroPrice" class="text-2xl sm:text-3xl font-mono font-semibold text-white tabular-nums">₹—</span>
-                <span id="heroChange" class="text-xs font-mono font-medium px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">1M — · 3M —</span>
-                <span id="heroVol" class="text-xs font-mono text-slate-300">Vol: —%</span>
+              <div class="parallax-z-20 theme-elevated mt-2.5 inline-flex items-baseline gap-3 flex-wrap px-2.5 py-1.5 rounded-xl">
+                <span id="heroPrice" class="text-2xl sm:text-3xl font-mono font-semibold theme-text tabular-nums">₹—</span>
+                <span id="heroChange" class="text-xs font-mono font-medium px-2 py-0.5 rounded-md bull-badge">1M — · 3M —</span>
+                <span id="heroVol" class="text-xs font-mono theme-muted">Vol: —%</span>
               </div>
             </div>
-            <div class="text-left sm:text-right">
-              <div class="text-[11px] uppercase tracking-wider font-medium text-slate-400">Judge Verdict</div>
-              <div id="heroVerdict" class="mt-1 inline-flex items-center px-3 py-1 rounded-lg text-xs font-semibold bg-white/10 border border-white/15 text-white">Loading...</div>
-              <div id="heroProbCompare" class="mt-1.5 text-[11px] font-mono text-slate-300">Quant Base: — · Calibrated: —</div>
+            <div class="parallax-z-20 text-left sm:text-right">
+              <div class="text-[11px] uppercase tracking-wider font-medium theme-muted">Judge Verdict</div>
+              <div id="heroVerdict" class="theme-elevated mt-1 inline-flex items-center px-3 py-1 rounded-lg text-xs font-semibold theme-text">Loading...</div>
+              <div id="heroProbCompare" class="mt-1.5 text-[11px] font-mono theme-muted">Quant Base: — · Calibrated: —</div>
             </div>
           </div>
 
-          <div class="arena-stage relative rounded-2xl border border-white/10 overflow-hidden bg-slate-950/60">
+          <div class="arena-stage relative rounded-2xl border theme-divider overflow-hidden bg-[#090B0E]/80" style="transform-style: preserve-3d;">
             <canvas id="vektor-arena-canvas" aria-label="Interactive 3D Vektor Signal Arena showing Signal Core, Bull and Bear sculptures, and clickable Citation Orbs"></canvas>
             <div id="arenaOrbLabels" class="pointer-events-none absolute inset-0 z-10"></div>
 
-            <div class="pointer-events-none absolute top-3 left-3 z-20 glass-callout rounded-xl px-3 py-2 max-w-[190px]">
-              <div class="pointer-events-auto flex items-center justify-between gap-2 text-[10px] uppercase tracking-wider font-medium text-slate-300"><span>Calibrated Forecast (4W)</span><button type="button" data-jargon="Position Cap" aria-expanded="false" aria-controls="jargonBox" aria-label="Explain Position Cap" class="jargon-trigger w-4 h-4 rounded-full bg-white/10 hover:bg-white/20 text-slate-100 text-[10px] font-mono flex items-center justify-center">?</button></div>
-              <div id="statForecast" class="mt-0.5 text-sm font-mono font-semibold text-emerald-300 tabular-nums">—</div><div id="statForecastSub" class="text-[10px] text-slate-400">12% Stock Cap</div>
+            <div class="tilt-card pointer-events-auto absolute top-3 left-3 z-20 glass-callout spotlight-card rounded-xl px-3 py-2 max-w-[190px]">
+              <div class="flex items-center justify-between gap-2 text-[10px] uppercase tracking-wider font-medium theme-muted"><span>Calibrated Forecast (4W)</span><button type="button" data-jargon="Position Cap" aria-expanded="false" aria-controls="jargonBox" aria-label="Explain Position Cap" class="jargon-trigger w-4 h-4 rounded-full theme-elevated text-[10px] font-mono flex items-center justify-center">?</button></div>
+              <div id="statForecast" class="parallax-z-20 mt-0.5 text-sm font-mono font-semibold text-[#2BB673] tabular-nums">—</div><div id="statForecastSub" class="text-[10px] theme-muted">12% Stock Cap</div>
             </div>
-            <div class="pointer-events-none absolute top-3 right-3 z-20 glass-callout rounded-xl px-3 py-2 max-w-[180px] text-right">
-              <div class="pointer-events-auto flex items-center justify-end gap-2 text-[10px] uppercase tracking-wider font-medium text-slate-300"><span>Agent Split / Dissent</span><button type="button" data-jargon="Max Drawdown" aria-expanded="false" aria-controls="jargonBox" aria-label="Explain Max Drawdown" class="jargon-trigger w-4 h-4 rounded-full bg-white/10 hover:bg-white/20 text-slate-100 text-[10px] font-mono flex items-center justify-center">?</button></div>
-              <div id="statDissent" class="mt-0.5 text-sm font-semibold text-white">—</div><div id="statDissentSub" class="text-[10px] font-mono text-slate-400">Spread: —</div>
+            <div class="tilt-card pointer-events-auto absolute top-3 right-3 z-20 glass-callout spotlight-card rounded-xl px-3 py-2 max-w-[180px] text-right">
+              <div class="flex items-center justify-end gap-2 text-[10px] uppercase tracking-wider font-medium theme-muted"><span>Agent Split / Dissent</span><button type="button" data-jargon="Max Drawdown" aria-expanded="false" aria-controls="jargonBox" aria-label="Explain Max Drawdown" class="jargon-trigger w-4 h-4 rounded-full theme-elevated text-[10px] font-mono flex items-center justify-center">?</button></div>
+              <div id="statDissent" class="parallax-z-20 mt-0.5 text-sm font-semibold text-[#E5A93C]">—</div><div id="statDissentSub" class="text-[10px] font-mono theme-muted">Spread: —</div>
             </div>
-            <div class="pointer-events-none absolute bottom-3 left-3 z-20 glass-callout rounded-xl px-3 py-2">
-              <div class="pointer-events-auto flex items-center gap-2 text-[10px] uppercase tracking-wider font-medium text-slate-300"><span>Sharpe Ratio</span><button type="button" data-jargon="Sharpe" aria-expanded="false" aria-controls="jargonBox" aria-label="Explain Sharpe Ratio" class="jargon-trigger w-4 h-4 rounded-full bg-white/10 hover:bg-white/20 text-slate-100 text-[10px] font-mono flex items-center justify-center">?</button></div>
-              <div id="statSharpe" class="mt-0.5 text-sm font-mono font-semibold text-emerald-300 tabular-nums">—</div><div id="statSharpeSub" class="text-[10px] text-slate-400">Max DD: —%</div>
+            <div class="tilt-card pointer-events-auto absolute bottom-3 left-3 z-20 glass-callout spotlight-card rounded-xl px-3 py-2">
+              <div class="flex items-center gap-2 text-[10px] uppercase tracking-wider font-medium theme-muted"><span>Sharpe Ratio</span><button type="button" data-jargon="Sharpe" aria-expanded="false" aria-controls="jargonBox" aria-label="Explain Sharpe Ratio" class="jargon-trigger w-4 h-4 rounded-full theme-elevated text-[10px] font-mono flex items-center justify-center">?</button></div>
+              <div id="statSharpe" class="parallax-z-20 mt-0.5 text-sm font-mono font-semibold text-[#2BB673] tabular-nums">—</div><div id="statSharpeSub" class="text-[10px] theme-muted">Max DD: —%</div>
             </div>
-            <div class="pointer-events-none absolute bottom-3 right-3 z-20 glass-callout rounded-xl px-3 py-2 text-right">
-              <div class="text-[10px] uppercase tracking-wider font-medium text-slate-300">Firewall Shield</div>
-              <div id="statThreats" class="mt-0.5 text-sm font-mono font-semibold text-slate-100 tabular-nums">0 Quarantined</div><div id="statCleanChunks" class="text-[10px] text-emerald-300 font-medium">— verified chunks</div>
+            <div class="tilt-card pointer-events-auto absolute bottom-3 right-3 z-20 glass-callout spotlight-card rounded-xl px-3 py-2 text-right">
+              <div class="text-[10px] uppercase tracking-wider font-medium theme-muted">Firewall Shield</div>
+              <div id="statThreats" class="parallax-z-20 mt-0.5 text-sm font-mono font-semibold theme-text tabular-nums">0 Quarantined</div><div id="statCleanChunks" class="text-[10px] text-[#2BB673] font-medium">— verified chunks</div>
             </div>
           </div>
 
           <div class="pt-1 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5"><h2 class="text-xs font-semibold text-slate-200 uppercase tracking-wider">First-Time Investor Brief</h2><span id="heroCitationPills" class="inline-flex items-center gap-1 ml-1"></span></div>
+              <div class="flex items-center gap-1.5"><h2 class="text-xs font-semibold theme-muted uppercase tracking-wider">First-Time Investor Brief</h2><span id="heroCitationPills" class="inline-flex items-center gap-1 ml-1"></span></div>
               <div class="flex flex-wrap items-center gap-2">
-                <div class="inline-flex rounded-lg border border-white/15 bg-slate-900/80 p-0.5 text-xs" role="group" aria-label="Language selector"><button type="button" data-lang="en" aria-pressed="true" class="lang-btn px-2 py-1 rounded-md font-medium bg-emerald-500 text-slate-950">EN</button><button type="button" data-lang="hi" aria-pressed="false" class="lang-btn px-2 py-1 rounded-md font-medium text-slate-300 hover:text-white">HI</button><button type="button" data-lang="ml" aria-pressed="false" class="lang-btn px-2 py-1 rounded-md font-medium text-slate-300 hover:text-white">ML</button><button type="button" data-lang="ta" aria-pressed="false" class="lang-btn px-2 py-1 rounded-md font-medium text-slate-300 hover:text-white">TA</button></div>
-                <button id="listenBtn" type="button" aria-pressed="false" aria-label="Listen to executive brief" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900/80 border border-white/15 hover:bg-slate-800 text-slate-100 transition"><svg aria-hidden="true" class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg><span id="listenBtnText">Listen</span></button>
-                <button id="exportBtn" type="button" aria-label="Export Markdown research tear-sheet" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900/80 border border-white/15 hover:bg-slate-800 text-slate-100 transition"><svg aria-hidden="true" class="w-3.5 h-3.5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>Export Tear-Sheet</button>
+                <div class="theme-elevated inline-flex rounded-lg p-0.5 text-xs" role="group" aria-label="Language selector"><button type="button" data-lang="en" aria-pressed="true" class="lang-btn px-2 py-1 rounded-md font-medium theme-accent-btn">EN</button><button type="button" data-lang="hi" aria-pressed="false" class="lang-btn px-2 py-1 rounded-md font-medium theme-muted hover:opacity-100">HI</button><button type="button" data-lang="ml" aria-pressed="false" class="lang-btn px-2 py-1 rounded-md font-medium theme-muted hover:opacity-100">ML</button><button type="button" data-lang="ta" aria-pressed="false" class="lang-btn px-2 py-1 rounded-md font-medium theme-muted hover:opacity-100">TA</button></div>
+                <button id="listenBtn" type="button" aria-pressed="false" aria-label="Listen to executive brief" class="theme-elevated inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition"><svg aria-hidden="true" class="w-3.5 h-3.5 text-[#D98A4E]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg><span id="listenBtnText">Listen</span></button>
+                <button id="exportBtn" type="button" aria-label="Export Markdown research tear-sheet" class="theme-elevated inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition"><svg aria-hidden="true" class="w-3.5 h-3.5 text-[#2BB673]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>Export Tear-Sheet</button>
               </div>
             </div>
-            <p id="heroBrief" aria-live="polite" class="text-sm leading-relaxed text-slate-200">Loading audited multi-agent research brief...</p>
-            <div id="jargonBox" role="status" aria-live="polite" class="hidden bg-slate-900/90 border border-white/15 rounded-xl p-3 text-xs text-slate-200 flex items-start justify-between gap-3">
-              <div><span id="jargonTitle" class="font-semibold text-emerald-300"></span>: <span id="jargonBody" class="ml-1"></span></div>
-              <button id="closeJargon" type="button" aria-label="Close definition" class="text-slate-400 hover:text-white font-mono text-sm leading-none">&times;</button>
+            <p id="heroBrief" aria-live="polite" class="text-sm leading-relaxed theme-text">Loading audited multi-agent research brief...</p>
+            <div id="jargonBox" role="status" aria-live="polite" class="hidden theme-elevated rounded-xl p-3 text-xs flex items-start justify-between gap-3">
+              <div><span id="jargonTitle" class="font-semibold text-[#D98A4E]"></span>: <span id="jargonBody" class="ml-1"></span></div>
+              <button id="closeJargon" type="button" aria-label="Close definition" class="theme-muted font-mono text-sm leading-none">&times;</button>
             </div>
           </div>
         </section>
@@ -168,16 +174,14 @@
             <div class="flex gap-2">
               <label for="customContent" class="sr-only">Custom feed item text</label>
               <input id="customContent" type="text" placeholder="Custom judge shock or prompt-injection test payload..." class="flex-1 px-2.5 py-1.5 text-xs bg-slate-900/85 border border-white/15 rounded-lg text-slate-100 placeholder:text-slate-400" />
-              <button id="injectSubmitBtn" type="submit" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-950 hover:bg-slate-200 transition">Inject</button>
-            </div>
+            <button id="injectSubmitBtn" type="submit" class="px-3 py-1.5 rounded-lg text-xs font-semibold theme-accent-btn hover:opacity-90 transition">Inject</button></div>
           </form>
-          <div id="injectDiffCard" role="status" aria-live="polite" class="hidden bg-slate-900/90 border border-white/15 rounded-xl p-3 text-xs space-y-1"></div>
+          <div id="injectDiffCard" role="status" aria-live="polite" class="hidden theme-elevated rounded-xl p-3 text-xs space-y-1"></div>
         </section>
-
         <section aria-labelledby="portfolio3dHeading" class="glass-panel spotlight-card rounded-2xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div><h2 id="portfolio3dHeading" class="text-sm font-semibold text-white">3D Paper Portfolio Ring</h2><p class="text-[11px] text-slate-400">12% Stock · 25% Sector · 15% Cash Floor</p></div>
-            <button id="open2faBtn" type="button" aria-expanded="false" aria-controls="otpModal" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">Approve Rebalance (2FA)</button>
+            <div><h2 id="portfolio3dHeading" class="text-sm font-semibold theme-text">3D Paper Portfolio Ring</h2><p class="text-[11px] theme-muted">12% Stock · 25% Sector · 15% Cash Floor</p></div>
+            <button id="open2faBtn" type="button" aria-expanded="false" aria-controls="otpModal" class="px-3 py-1.5 rounded-lg text-xs font-semibold theme-accent-btn hover:opacity-90 transition">Approve Rebalance (2FA)</button>
           </div>
           <div class="portfolio-stage relative rounded-xl border border-white/10 overflow-hidden bg-slate-950/75">
             <canvas id="portfolio-ring-canvas" aria-hidden="true"></canvas>
@@ -196,10 +200,11 @@
       </aside>
     </div>
 
-    <footer class="pt-4 pb-2 border-t border-white/10 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
+    <footer class="pt-4 pb-2 border-t theme-divider text-[11px] theme-muted flex flex-wrap items-center justify-between gap-2">
       <span>Vektor Zero-Trust AI Equity Command Desk · Educational Research &amp; Paper Portfolio Only</span>
       <span>Sources: Yahoo Finance (.NS) &amp; Public Business RSS</span>
     </footer>
+    <canvas id="boundary-3d-canvas" aria-hidden="true"></canvas>
   </main>
 
   <div id="drawerBackdrop" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-40"></div>
@@ -229,23 +234,20 @@
         <input id="rebalanceNoteInput" type="text" placeholder="Audit note (optional)" class="w-full px-3 py-2 text-xs bg-slate-900/90 border border-white/15 rounded-lg text-white" />
         <p id="otpError" role="alert" class="hidden text-xs text-rose-400 font-medium"></p>
       </div>
-      <div class="flex justify-end gap-2 pt-1"><button id="cancelOtpBtn" type="button" class="px-3 py-2 text-xs font-medium text-slate-300 hover:text-white">Cancel</button><button id="confirmOtpBtn" type="button" class="px-4 py-2 text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-lg">Verify &amp; Log Paper Rebalance</button></div>
+      <div class="flex justify-end gap-2 pt-1"><button id="cancelOtpBtn" type="button" class="px-3 py-2 text-xs font-medium theme-muted hover:opacity-100">Cancel</button><button id="confirmOtpBtn" type="button" class="px-4 py-2 text-xs font-semibold theme-accent-btn hover:opacity-90 rounded-lg">Verify &amp; Log Paper Rebalance</button></div>
     </div>
   </div>
-
   <div class="fixed bottom-0 inset-x-0 z-30 pointer-events-none">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 pb-4 space-y-2">
       <div id="askAnswerCard" role="status" aria-live="polite" class="hidden pointer-events-auto glass-popover rounded-2xl p-4 text-xs space-y-2">
-        <div class="flex items-start justify-between gap-2"><span class="font-semibold text-white" id="askAnswerTitle">Vektor Answer</span><button id="closeAskAnswer" type="button" aria-label="Dismiss answer" class="text-slate-400 hover:text-white text-base leading-none">&times;</button></div>
-        <p id="askAnswerText" class="text-slate-200 leading-relaxed"></p>
-        <div id="askCitations" class="flex flex-wrap gap-1.5"></div>
-        <p id="askDisclosure" class="text-[11px] text-slate-400"></p>
+        <div class="flex items-start justify-between gap-2"><span class="font-semibold theme-text" id="askAnswerTitle">Vektor Answer</span><button id="closeAskAnswer" type="button" aria-label="Dismiss answer" class="theme-muted text-base leading-none">&times;</button></div>
+        <p id="askAnswerText" class="theme-text leading-relaxed"></p><div id="askCitations" class="flex flex-wrap gap-1.5"></div><p id="askDisclosure" class="text-[11px] theme-muted"></p>
       </div>
-      <form id="askForm" class="pointer-events-auto bg-[#0B111C]/90 backdrop-blur-xl border border-white/20 shadow-2xl rounded-2xl px-3 py-2 flex items-center gap-2">
-        <button id="micBtn" type="button" aria-label="Speak a voice command" title="Voice command (Web Speech API)" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition"><svg aria-hidden="true" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" /></svg></button>
+      <form id="askForm" class="pointer-events-auto glass-popover shadow-2xl rounded-2xl px-3 py-2 flex items-center gap-2">
+        <button id="micBtn" type="button" aria-label="Speak a voice command" title="Voice command (Web Speech API)" class="p-2 rounded-xl theme-muted hover:opacity-100 transition"><svg aria-hidden="true" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" /></svg></button>
         <label for="askInput" class="sr-only">Ask Vektor a question</label>
-        <input id="askInput" type="text" placeholder="Ask Vektor anything in English or Hindi (Sharpe, Drawdown, Position Cap)..." class="flex-1 bg-transparent text-xs sm:text-sm text-white placeholder:text-slate-400 focus:outline-none" />
-        <button id="askSendBtn" type="submit" class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold transition">Ask</button>
+        <input id="askInput" type="text" placeholder="Ask Vektor anything in English or Hindi (Sharpe, Drawdown, Position Cap)..." class="flex-1 bg-transparent text-xs sm:text-sm theme-text placeholder:text-slate-400 focus:outline-none" />
+        <button id="askSendBtn" type="submit" class="px-4 py-1.5 rounded-xl theme-accent-btn hover:opacity-90 text-xs font-semibold transition">Ask</button>
       </form>
     </div>
   </div>
