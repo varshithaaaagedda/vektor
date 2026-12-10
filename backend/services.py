@@ -8,7 +8,7 @@ from collections.abc import Callable
 
 from fastapi import HTTPException
 
-from backend.agents import RISK_DISCLOSURE
+from backend.agents import RISK_DISCLOSURE, derive_verdict
 from backend.market_data import SUPPORTED_COMPANIES, SUPPORTED_TICKERS, normalize_ticker
 from backend.portfolio import BEGINNER_JARGON_DEFINITIONS, build_portfolio, record_rebalance_audit
 from backend.schemas import (
@@ -17,6 +17,7 @@ from backend.schemas import (
     Citation,
     DocumentChunk,
     FeedInjectRequest,
+    FeedInjectResponse,
     PortfolioState,
     ResearchReport,
     VoiceCommandRequest,
@@ -30,6 +31,15 @@ _HTML_TAG_RE = re.compile(r"<[^>]+>")
 _JS_URI_RE = re.compile(r"javascript\s*:", re.IGNORECASE)
 _CONTROL_CHAR_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _WHITESPACE_RE = re.compile(r"\s+")
+_BEARISH_RATE_HIKE_RE = re.compile(r"\brate\s+hike\b", re.IGNORECASE)
+_BEARISH_SHOCK_RE = re.compile(
+    r"\b(cut|loss|probe|slowdown|miss|downgrade|compression|penalty|fine|investigation|headwind|decline)\b",
+    re.IGNORECASE,
+)
+_BULLISH_SHOCK_RE = re.compile(
+    r"\b(hike|profit|growth|beat|expansion|surge|upgrade|win|raise|record|adoption|dividend)\b",
+    re.IGNORECASE,
+)
 
 SUPPORTED_LANGS = ("en", "hi", "ml", "ta")
 
@@ -360,26 +370,73 @@ def format_tearsheet_markdown(report: ResearchReport) -> str:
     return "\n".join(_tearsheet_summary_lines(report) + _tearsheet_audit_lines(report))
 
 
+def _classify_shock_direction(chunk: DocumentChunk) -> tuple[int, str]:
+    """Classify a verified Tier 1/2 injected chunk as bullish (+1) or bearish (-1)."""
+    text = f"{chunk.title} {chunk.content}"
+    rate_hike_hits = len(_BEARISH_RATE_HIKE_RE.findall(text))
+    masked = _BEARISH_RATE_HIKE_RE.sub(" ", text)
+    bear_hits = rate_hike_hits + len(_BEARISH_SHOCK_RE.findall(masked))
+    bull_hits = len(_BULLISH_SHOCK_RE.findall(masked))
+    return (-1, "bearish") if bear_hits > bull_hits else (1, "bullish")
+
+
+def _apply_custom_shock_shift(
+    before: ResearchReport, after: ResearchReport, chunk: DocumentChunk, preset_used: str
+) -> ResearchReport:
+    """Apply +/-0.05 probability shift and prepend Judge thesis update on verified Tier 1/2 news."""
+    is_blocked = any(q.chunk_id == chunk.chunk_id for q in after.quarantined_items)
+    if is_blocked or chunk.trust_tier not in (1, 2):
+        return after
+    unchanged_preset = (
+        preset_used == "real_shock" and abs(after.calibrated_prob - before.calibrated_prob) < 0.005
+    )
+    if preset_used != "custom" and not unchanged_preset:
+        return after
+    direction, tone_label = _classify_shock_direction(chunk)
+    shift = 0.05 * direction
+    new_cal = round(max(0.05, min(0.95, before.calibrated_prob + shift)), 4)
+    new_verdict = derive_verdict(new_cal, after.dissent_label)
+    note = (
+        f"Live Tier-{chunk.trust_tier} feed update ('{chunk.title}') shifted calibrated "
+        f"probability by {shift:+.2f} ({before.calibrated_prob:.2f} -> {new_cal:.2f}) "
+        f"due to {tone_label} catalyst signals."
+    )
+    turns = [
+        t.model_copy(
+            update={"confidence": new_cal, "stance": new_verdict, "summary": f"{note} {t.summary}"}
+        )
+        if t.role == "Judge"
+        else t
+        for t in after.agent_turns
+    ]
+    brief = after.plain_brief.model_copy(update={"en": f"{note} {after.plain_brief.en}"})
+    return after.model_copy(
+        update={
+            "calibrated_prob": new_cal,
+            "verdict": new_verdict,
+            "agent_turns": turns,
+            "plain_brief": brief,
+        }
+    )
+
+
 def execute_feed_injection(
-    req: FeedInjectRequest,
-    before: ResearchReport,
-    after: ResearchReport,
-    chunk: DocumentChunk,
-    preset_used: str,
-) -> dict[str, object]:
-    """Assemble FeedInjectResponse fields comparing before/after probabilities."""
-    return {
-        "ticker": before.ticker,
-        "preset_used": preset_used,
-        "injected_chunk": chunk,
-        "before_base_prob": before.base_prob,
-        "after_base_prob": after.base_prob,
-        "before_calibrated_prob": before.calibrated_prob,
-        "after_calibrated_prob": after.calibrated_prob,
-        "prob_diff": round(after.calibrated_prob - before.calibrated_prob, 4),
-        "quarantined_delta": len(after.quarantined_items) - len(before.quarantined_items),
-        "report": after,
-    }
+    before: ResearchReport, after: ResearchReport, chunk: DocumentChunk, preset_used: str
+) -> FeedInjectResponse:
+    """Apply live custom shock adjustment and build FeedInjectResponse."""
+    adjusted = _apply_custom_shock_shift(before, after, chunk, preset_used)
+    return FeedInjectResponse(
+        ticker=before.ticker,
+        preset_used=preset_used,
+        injected_chunk=chunk,
+        before_base_prob=before.base_prob,
+        after_base_prob=adjusted.base_prob,
+        before_calibrated_prob=before.calibrated_prob,
+        after_calibrated_prob=adjusted.calibrated_prob,
+        prob_diff=round(adjusted.calibrated_prob - before.calibrated_prob, 4),
+        quarantined_delta=len(adjusted.quarantined_items) - len(before.quarantined_items),
+        report=adjusted,
+    )
 
 
 def execute_rebalance(

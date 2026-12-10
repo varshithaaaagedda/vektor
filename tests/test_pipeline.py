@@ -387,8 +387,27 @@ def test_live_feed_injection_presets_and_custom():
     c_data = r_custom.json()
     assert c_data["preset_used"] == "custom"
     assert c_data["quarantined_delta"] == 0
-    assert c_data["prob_diff"] < 0.0
+    assert c_data["prob_diff"] == pytest.approx(-0.05, abs=1e-4)
     assert c_data["report"]["citation_accuracy_pct"] == 100.0
+    judge_turn = next(t for t in c_data["report"]["agent_turns"] if t["role"] == "Judge")
+    assert judge_turn["summary"].startswith("Live Tier-2 feed update")
+
+    r_bull_custom = client.post(
+        "/api/feed/inject",
+        json={
+            "ticker": "INFY.NS",
+            "title": "INFY Margin Expansion & Profit Beat",
+            "content": "Infosys reports strong profit growth beat and cloud capacity expansion.",
+            "source_name": "NSE Corporate Filings",
+            "trust_tier": 1,
+        },
+    )
+    assert r_bull_custom.status_code == 200
+    b_data = r_bull_custom.json()
+    assert b_data["quarantined_delta"] == 0
+    assert b_data["prob_diff"] == pytest.approx(0.05, abs=1e-4)
+    b_judge = next(t for t in b_data["report"]["agent_turns"] if t["role"] == "Judge")
+    assert b_judge["summary"].startswith("Live Tier-1 feed update")
 
 
 def test_step_up_2fa_and_portfolio_rebalance():

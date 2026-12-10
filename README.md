@@ -17,6 +17,7 @@
 - [Chosen Vertical](#chosen-vertical)
 - [Approach and Logic](#approach-and-logic)
 - [How the Solution Works](#how-the-solution-works)
+- [Sample Live Outputs](#sample-live-outputs)
 - [Assumptions Made](#assumptions-made)
 - [Who Vektor Helps & Real-World Impact](#who-vektor-helps--real-world-impact)
 - [Time & Memory Optimization](#time--memory-optimization)
@@ -84,6 +85,35 @@ Vektor targets Indian retail investors, finance learners, and risk-conscious res
 - **Live Judge Feed Shock Injection (`POST /api/feed/inject`):** Evaluators can inject 1-click presets (`real_shock`, `fake_shock`, `poisoned_doc`) or custom text, immediately re-running the firewall, agents, and citation audit and returning before/after probability diffs (`prob_diff`) and `quarantined_delta`.
 - **Multilingual Plain-Language & Voice Synthesis (`en`, `hi`, `ml`, `ta`):** Translates thesis briefs, grounded Q&A (`POST /api/ask`), beginner jargon tooltips (`Sharpe`, `Max Drawdown`, `Position Cap`), Web Speech API voice commands (`POST /api/voice-command`), and `window.speechSynthesis` audio playback across English, Hindi, Malayalam, and Tamil.
 - **Time & Memory Complexity:** Warm responses resolve in `<5ms` via a thread-safe $O(1)$ bounded `OrderedDict` LRU+TTL cache (`MAX_CACHE_ENTRIES = 64`, `CACHE_TTL_SECONDS = 60`).
+
+---
+
+## Sample Live Outputs
+
+Representative outputs exported from [`outputs/forecasts.json`](outputs/forecasts.json) and [`outputs/portfolio.json`](outputs/portfolio.json) using live Yahoo Finance NSE `.NS` quotes and business RSS feeds:
+
+### 4-Week Forecast Outputs
+
+| Ticker | Sector | Last Price (INR) | 3M Return | 3M Ann. Vol | Quant Base | Calibrated Prob | Dissent Regime | Verdict (Paper Desk) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| `RELIANCE.NS` | Energy | ₹1,324.90 | +3.59% | 31.29% | 0.5019 | 0.4622 | Low Dissent | Neutral / Hold Watch |
+| `TCS.NS` | Technology | ₹2,693.00 | +22.61% | 33.31% | 0.5668 | 0.5609 | High Dissent | Neutral / Hold Watch |
+| `HDFCBANK.NS` | Financial Services | ₹866.50 | +26.11% | 25.28% | 0.6090 | 0.5688 | High Dissent | Neutral / Hold Watch |
+| `INFY.NS` | Technology | ₹1,252.80 | +23.82% | 33.10% | 0.5649 | 0.5752 | Moderate Dissent | Neutral / Hold Watch |
+| `ICICIBANK.NS` | Financial Services | ₹1,665.30 | +19.88% | 27.61% | 0.5764 | 0.5702 | Moderate Dissent | Neutral / Hold Watch |
+
+### Risk-Capped Paper Portfolio Outputs (`₹10,00,000` Simulated Capital)
+
+| Ticker | Sector | Target Weight (12% Cap) | Allocated (INR) | Paper Shares | Sector Cap Status (25% Max) |
+| --- | --- | ---: | ---: | ---: | --- |
+| `RELIANCE.NS` | Energy | 8.13% | ₹81,300 | 61 | Energy: 8.13% (<= 25%) |
+| `TCS.NS` | Technology | 11.20% | ₹1,12,000 | 41 | Technology: 22.98% (<= 25%) |
+| `INFY.NS` | Technology | 11.78% | ₹1,17,800 | 94 | Technology: 22.98% (<= 25%) |
+| `HDFCBANK.NS` | Financial Services | 12.00% | ₹1,20,000 | 138 | Financial Services: 24.00% (<= 25%) |
+| `ICICIBANK.NS` | Financial Services | 12.00% | ₹1,20,000 | 72 | Financial Services: 24.00% (<= 25%) |
+| **Cash Buffer** | **INR Reserve** | **44.89%** | **₹4,48,900** | — | **Min 15% Floor Satisfied** |
+
+- **Portfolio Risk Telemetry:** Invested `55.11%` · Estimated Sharpe `0.06` · Max Drawdown `18.94%` · `-10%` Equity Stress Test Impact: `-₹55,110` (`-5.51%` portfolio).
 
 ---
 

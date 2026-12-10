@@ -85,7 +85,7 @@ def calibrate_probability(base_prob: float, judge_conf: float, dissent_score: fl
     return round(max(0.05, min(0.95, raw_prob * (1.0 - shrink) + 0.50 * shrink)), 4)
 
 
-def _derive_verdict(calibrated_prob: float, dissent_label: str) -> str:
+def derive_verdict(calibrated_prob: float, dissent_label: str) -> str:
     """Map calibrated probability and dissent into an educational paper-desk stance."""
     if calibrated_prob >= 0.58 and dissent_label != "High Dissent":
         return "Constructive / Paper Overweight"
@@ -255,7 +255,7 @@ def _compute_fallback_scores(
         "calibrated": cal,
         "dissent": d_score,
     }
-    return scores, d_score, d_label, _derive_verdict(cal, d_label)
+    return scores, d_score, d_label, derive_verdict(cal, d_label)
 
 
 def _run_fallback_agents(
@@ -434,7 +434,7 @@ def _assemble_report(
         calibrated_prob=cal,
         dissent_score=d_score,
         dissent_label=d_label,
-        verdict=_derive_verdict(cal, d_label),
+        verdict=derive_verdict(cal, d_label),
         plain_brief=brief,
         risk_disclosure=RISK_DISCLOSURE,
         telemetry=tel,

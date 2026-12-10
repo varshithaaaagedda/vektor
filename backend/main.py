@@ -139,11 +139,10 @@ def api_feed_inject(req: schemas.FeedInjectRequest) -> schemas.FeedInjectRespons
     before = _get_or_build_report(norm, refresh=False)
     chunk, preset_used = services.build_injected_chunk(norm, req)
     append_injected_chunk(norm, chunk)
-    after = run_research_pipeline(get_market_snapshot(norm, force_refresh=False))
-    _REPORT_CACHE.set(norm, after)
-    return schemas.FeedInjectResponse(
-        **services.execute_feed_injection(req, before, after, chunk, preset_used)
-    )
+    raw_after = run_research_pipeline(get_market_snapshot(norm, force_refresh=False))
+    response = services.execute_feed_injection(before, raw_after, chunk, preset_used)
+    _REPORT_CACHE.set(norm, response.report)
+    return response
 
 
 @app.get("/api/portfolio", response_model=schemas.PortfolioState)
