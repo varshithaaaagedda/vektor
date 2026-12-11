@@ -817,8 +817,15 @@ function bindEventHandlers() {
 /* ============================================================================
  * Cursor Ambient Spotlight & Frosted Rim Illumination
  * ============================================================================ */
+function isFineMotionEnabled() {
+  return (
+    window.matchMedia('(pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
 function registerSpotlightElements() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!isFineMotionEnabled()) return;
   document.querySelectorAll('.spotlight-card').forEach(card => {
     if (card.dataset.spotlightBound === '1') return;
     card.dataset.spotlightBound = '1';
@@ -836,10 +843,9 @@ function registerSpotlightElements() {
 }
 
 function initCursorSpotlight() {
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const spotlight = document.getElementById('cursor-spotlight');
   registerSpotlightElements();
-  if (prefersReduced || !spotlight) return;
+  if (!isFineMotionEnabled() || !spotlight) return;
 
   let targetX = -9999;
   let targetY = -9999;
@@ -2011,7 +2017,7 @@ function initPerimeterPatrol3D() {
 }
 
 function initCardTilt() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!isFineMotionEnabled()) return;
   const maxTilt = 4.5;
   document.querySelectorAll('.tilt-card').forEach(card => {
     let targetX = 0;
